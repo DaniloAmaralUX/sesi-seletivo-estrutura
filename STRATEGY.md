@@ -21,6 +21,24 @@ Ser o **produto operacional** de gestão de vagas do RH do SESI: cadastrar, acom
 ciclo de vida de uma **Vaga** dentro do sistema — com controle de status, etapas, prazos e SLA — substituindo
 o controle por planilha. A planilha vira apoio (carga inicial / contingência), não o sistema de registro.
 
+## Natureza da entrega (este repositório)
+
+Este repo é conduzido pelo **designer do projeto**, que faz o **design + front-end**. A entrega tem dois
+clientes, e os dois importam igualmente:
+
+1. **Protótipo validável** — front de alta fidelidade com **dados mockados**, deployado na **Vercel**, usado
+   como "protótipo" em testes com usuários reais (guiados e não guiados) para validar experiência, lógica,
+   regras de negócio e funcionalidade do MVP. Tudo deve *parecer e se comportar* como o produto — sem
+   backend real.
+2. **Handoff para desenvolvedor(a)** — o código será entregue a um dev para evoluir (backend, auth,
+   persistência). **Qualidade de código, organização, documentação e nomes são requisito de entrega, não
+   luxo**: camada de mock isolada e substituível (a porta de persistência do doc de arquitetura), schema
+   como fonte única, decisões registradas (ADRs), docs em dia. O dev deve conseguir trocar o mock por API
+   real sem reescrever telas.
+
+Implicação prática: nunca sacrificar a arquitetura "porque é só protótipo" — o protótipo é o MVP front
+de verdade; o que é descartável é **apenas o dado**, não o código.
+
 ## Problema & mudança de altitude
 
 Hoje o processo mora em planilha: sem SLA automático, sem histórico auditável, sem visão de gargalos. O
@@ -68,6 +86,15 @@ acessam o sistema nesta versão. (Ver [CONTEXT.md](CONTEXT.md) e B7.)
   gestor e de jurídico; adoção (Vagas criadas direto vs. importadas).
 - **Baseline pendente:** medir hoje a taxa de estouro do SLA e o volume mensal de Vagas para justificar o
   build e avaliar resultado (questão aberta #8 do PRD). Alimenta `/ce-product-pulse` pós-deploy.
+
+## Tooling padrão do fluxo
+
+- **Context7** (`npx ctx7 setup --claude`) — docs atualizadas de bibliotecas; fonte preferida para API/config
+  da stack. **Auto-trigger autorizado.**
+- **ui-skills** (`npx ui-skills start`, ui-skills.com) — bancada de especialistas de UI/design (`dc-*` do
+  Design Compound) para o trabalho visual. **Auto-trigger autorizado.**
+
+Detalhe operacional da autorização: [CLAUDE.md](CLAUDE.md) § Tooling autorizado.
 
 ## Não-objetivos (evitar scope creep)
 

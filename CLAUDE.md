@@ -8,6 +8,19 @@ que linguagem usar e como trabalhamos (o loop Compound Engineering). Mantenha-o 
 Sistema de RH/**Gestão de Vagas** do SESI. A entidade central é a **Vaga**. O produto vive num monorepo
 simples: os **docs** e o conhecimento na raiz, o **app** (SPA React) em `app/`.
 
+**Natureza da entrega — leia antes de codar.** Quem conduz este repo é o **designer** do projeto. A entrega
+é um **protótipo de alta fidelidade com dados mockados** (deploy na **Vercel**) para testes de UX/regras com
+usuários reais, **e** um **handoff para desenvolvedor(a)** — os dois ao mesmo tempo. Consequências:
+
+- **Qualidade de código, organização e documentação são requisito de entrega.** O dev que receber o repo
+  julga o trabalho pelo que encontrar. Nada de gambiarra "porque é protótipo".
+- **Mock isolado e substituível.** Dados mockados vivem atrás de uma camada clara (`features/*/data/` hoje;
+  porta de persistência quando crescer — arquitetura §3.4). Trocar mock por API real não pode exigir
+  reescrever telas.
+- **O descartável é o dado, nunca o código.** Fidelidade de comportamento (filtros, estados, validações,
+  fluxos) importa porque os testes de usuário validam lógica e regras de negócio, não só aparência.
+- Sem backend/auth/persistência reais neste estágio (decisão B3 em aberto) — não introduzir sem decisão.
+
 - Fundação de produto/domínio: [`CONTEXT.md`](CONTEXT.md) (linguagem ubíqua — **fonte única de termos**),
   [`docs/product/PRD-sistema-rh-gestao-vagas.md`](docs/product/PRD-sistema-rh-gestao-vagas.md),
   [`docs/adr/`](docs/adr/) (decisões duras), [`docs/design/`](docs/design/) (IA + design system).
@@ -83,6 +96,19 @@ O trabalho flui por **brainstorm → plan → work → simplify → review → c
   canônico é o [`CONTEXT.md`](CONTEXT.md). `ce-compound`/`ce-compound-refresh` devem atualizar o `CONTEXT.md`
   quando surgir vocabulário durável de domínio.
 - Âncora de produto upstream: [`STRATEGY.md`](STRATEGY.md) (lida por ideate/brainstorm/plan).
+
+### Tooling autorizado (auto-trigger)
+
+O agente está **autorizado a executar sem pedir permissão**, quando a tarefa pedir:
+
+- **`npx ctx7 setup --claude`** (Context7 CLI) — configurar/reparar o acesso a documentação atualizada de
+  bibliotecas. Usar o Context7 (MCP ou CLI `ctx7 library`/`ctx7 docs`) sempre que precisar de API/config de
+  lib (TanStack, Tailwind, Vite, etc.).
+- **`npx ui-skills start`** (ui-skills.com) — iniciar a bancada de skills de UI (origem dos especialistas
+  `dc-*` do Design Compound) e usar seus recursos em trabalho visual/de interface.
+
+A autorização cobre o auto-trigger desses dois comandos e seus recursos; permanecem sujeitos ao
+sandbox/permissões do harness.
 
 ## Estado atual (2026-07)
 

@@ -32,6 +32,19 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+
+  /* Status da Vaga — fundo de badge; no tema claro usar texto branco (AA >= 4.5:1) */
+  --status-aberta: oklch(0.55 0.145 250); /* azul SESI */
+  --status-suspensa: oklch(0.52 0.11 70); /* âmbar */
+  --status-congelada: oklch(0.52 0.085 220); /* ciano frio */
+  --status-cancelada: oklch(0.55 0.19 25); /* vermelho */
+  --status-finalizada: oklch(0.52 0.14 150); /* verde */
+  --status-arquivada: oklch(0.5 0.02 260); /* cinza neutro */
+
+  /* SLA (meta 20 dias úteis, ADR 0002) — mesma regra de texto dos status */
+  --sla-ok: oklch(0.52 0.14 150); /* verde */
+  --sla-atencao: oklch(0.52 0.11 70); /* âmbar */
+  --sla-estourado: oklch(0.55 0.19 25); /* vermelho */
 }
 
 .dark {
@@ -58,6 +71,19 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+
+  /* Status da Vaga — mesma matiz do tema claro, mais claros; usar texto escuro (AA >= 4.5:1) */
+  --status-aberta: oklch(0.72 0.14 250); /* azul SESI */
+  --status-suspensa: oklch(0.8 0.14 80); /* âmbar */
+  --status-congelada: oklch(0.78 0.12 220); /* ciano frio */
+  --status-cancelada: oklch(0.7 0.17 25); /* vermelho */
+  --status-finalizada: oklch(0.76 0.16 150); /* verde */
+  --status-arquivada: oklch(0.72 0.02 260); /* cinza neutro */
+
+  /* SLA (meta 20 dias úteis, ADR 0002) — mesma regra de texto dos status */
+  --sla-ok: oklch(0.76 0.16 150); /* verde */
+  --sla-atencao: oklch(0.8 0.14 80); /* âmbar */
+  --sla-estourado: oklch(0.7 0.17 25); /* vermelho */
 }
 
 @theme inline {
@@ -99,4 +125,15 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* habilita bg-status-aberta, text-sla-estourado etc. */
+  --color-status-aberta: var(--status-aberta);
+  --color-status-suspensa: var(--status-suspensa);
+  --color-status-congelada: var(--status-congelada);
+  --color-status-cancelada: var(--status-cancelada);
+  --color-status-finalizada: var(--status-finalizada);
+  --color-status-arquivada: var(--status-arquivada);
+  --color-sla-ok: var(--sla-ok);
+  --color-sla-atencao: var(--sla-atencao);
+  --color-sla-estourado: var(--sla-estourado);
 }

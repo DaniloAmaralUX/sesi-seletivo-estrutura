@@ -1,4 +1,5 @@
 import {
+  Briefcase,
   Construction,
   LayoutDashboard,
   Monitor,
@@ -52,6 +53,11 @@ export const sidebarData: SidebarData = {
     {
       title: 'General',
       items: [
+        {
+          title: 'Vagas',
+          url: '/vagas',
+          icon: Briefcase,
+        },
         {
           title: 'Dashboard',
           url: '/',
