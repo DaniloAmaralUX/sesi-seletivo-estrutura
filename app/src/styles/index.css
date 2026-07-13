@@ -17,6 +17,14 @@
     @apply min-h-svh w-full bg-background text-foreground has-[div[data-variant='inset']]:bg-sidebar;
   }
 
+  /* Títulos de página em Archivo (wayfinding industrial da marca SESI); corpo e
+     tabelas em IBM Plex Sans. */
+  h1,
+  h2 {
+    font-family: var(--font-archivo);
+    letter-spacing: -0.01em;
+  }
+
   /* Override Radix scroll locking for sticky headers */
   body[data-scroll-locked] {
     overflow: unset !important;
