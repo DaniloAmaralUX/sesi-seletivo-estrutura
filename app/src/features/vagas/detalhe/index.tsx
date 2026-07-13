@@ -18,7 +18,7 @@ import { SlaIndicator } from '../components/sla-indicator'
 import { StatusBadge } from '../components/status-badge'
 import { acaoOptions } from '../data/data'
 import { type Vaga } from '../data/schema'
-import { vagas } from '../data/vagas'
+import { useVaga } from '../data/vagas-store'
 import { AcaoStepper } from './acao-stepper'
 import { CampoLinha } from './campo-linha'
 import { CampoSensivel } from './campo-sensivel'
@@ -64,7 +64,7 @@ export function VagaDetalhePage() {
 }
 
 export function VagaDetalhe({ vagaId }: { vagaId: string }) {
-  const vaga = vagas.find((v) => v.id === vagaId)
+  const vaga = useVaga(vagaId)
 
   return (
     <>
@@ -112,9 +112,7 @@ function VagaNaoEncontrada() {
 function DetalheConteudo({ vaga }: { vaga: Vaga }) {
   const acao = acaoOptions.find((opcao) => opcao.value === vaga.acaoAtual)
   // Vaga de origem da reabertura — exibida pelo chamado (identificador de exibição)
-  const vagaOrigem = vaga.reaberturaDe
-    ? vagas.find((v) => v.id === vaga.reaberturaDe)
-    : undefined
+  const vagaOrigem = useVaga(vaga.reaberturaDe ?? '')
 
   return (
     <>

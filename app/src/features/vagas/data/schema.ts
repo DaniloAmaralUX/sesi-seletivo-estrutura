@@ -34,7 +34,9 @@ export type AcaoVaga = z.infer<typeof acaoVagaSchema>
 export const PAPEIS = ['recrutadora', 'gestora-rh', 'admin'] as const
 export type Papel = (typeof PAPEIS)[number]
 
-export const vagaSchema = z
+// Objeto base — a fonte única de campos. O `vagaSchema` (com refine) e os
+// schemas de criar/editar derivam daqui via pick/omit.
+export const vagaObjectSchema = z
   .object({
     id: z.string(),
     // Nº do chamado — identificador de exibição da Vaga
@@ -84,12 +86,77 @@ export const vagaSchema = z
     dataEncerramento: z.coerce.date().optional(),
     motivoCancelamento: z.string().optional(),
   })
-  .refine(
-    (vaga) => vaga.status !== 'cancelada' || Boolean(vaga.motivoCancelamento),
-    {
+
+// Regra invariante: motivo obrigatório quando cancelada (CONTEXT.md).
+const exigeMotivoAoCancelar = (
+  vaga: { status: StatusVaga; motivoCancelamento?: string },
+  ctx: z.RefinementCtx
+) => {
+  if (vaga.status === 'cancelada' && !vaga.motivoCancelamento) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
       message: 'motivoCancelamento é obrigatório quando status = cancelada',
       path: ['motivoCancelamento'],
-    }
-  )
+    })
+  }
+}
+
+export const vagaSchema = vagaObjectSchema.superRefine(exigeMotivoAoCancelar)
 
 export type Vaga = z.infer<typeof vagaSchema>
+
+// B5 — campos que a usuária preenche ao CRIAR. O sistema gera id, codigoVaga
+// (se vazio), origemDoCadastro, status, acaoAtual, dataAcao e slaDiasUteis.
+// "Nº do chamado e/ou código" → ambos opcionais aqui, com refine exigindo ao
+// menos um. Demais mínimos (unidade/área, gestor, cargo, tipo, recrutadora,
+// data de abertura) são obrigatórios; o resto é progressivo.
+export const vagaCreateSchema = vagaObjectSchema
+  .pick({
+    gestorSolicitante: true,
+    unidade: true,
+    area: true,
+    cargo: true,
+    tipoContrato: true,
+    recrutadora: true,
+    dataAbertura: true,
+    dataRecebimento: true,
+    nivel: true,
+    funcao: true,
+    motivoContratacao: true,
+    observacoes: true,
+  })
+  .extend({
+    chamado: z.string().optional(),
+    codigoVaga: z.string().optional(),
+    pcd: z.boolean().default(false),
+  })
+  .refine((v) => Boolean(v.chamado?.trim() || v.codigoVaga?.trim()), {
+    message: 'Informe o nº do chamado e/ou o código da vaga',
+    path: ['chamado'],
+  })
+
+export type VagaCreateInput = z.infer<typeof vagaCreateSchema>
+
+// Edição: os mesmos campos de negócio; o Status muda por ação própria (matriz
+// B1), não pelo form. Todos opcionais (patch parcial).
+export const vagaEditSchema = vagaObjectSchema
+  .pick({
+    chamado: true,
+    codigoVaga: true,
+    gestorSolicitante: true,
+    unidade: true,
+    area: true,
+    cargo: true,
+    tipoContrato: true,
+    recrutadora: true,
+    dataAbertura: true,
+    dataRecebimento: true,
+    nivel: true,
+    funcao: true,
+    motivoContratacao: true,
+    pcd: true,
+    observacoes: true,
+  })
+  .partial()
+
+export type VagaEditInput = z.infer<typeof vagaEditSchema>

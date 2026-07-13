@@ -6,9 +6,10 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { VagasTable } from './components/vagas-table'
-import { vagas } from './data/vagas'
+import { useVagas } from './data/vagas-store'
 
 export function Vagas() {
+  const vagas = useVagas()
   return (
     <>
       <Header fixed>
