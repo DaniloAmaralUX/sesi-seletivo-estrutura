@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, format } from 'date-fns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ptBR } from 'date-fns/locale'
-import { ArrowLeft, History, RotateCcw } from 'lucide-react'
+import { ArrowLeft, History, Pencil, RotateCcw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ import { useVaga } from '../data/vagas-store'
 import { AcaoStepper } from './acao-stepper'
 import { CampoLinha } from './campo-linha'
 import { CampoSensivel } from './campo-sensivel'
+import { MudarStatus } from './mudar-status'
 
 const ORIGEM_LABELS: Record<Vaga['origemDoCadastro'], string> = {
   manual: 'Manual',
@@ -117,20 +118,31 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
   return (
     <>
       {/* Header da vaga: os DOIS EIXOS (Status + Ação atual) lado a lado (ADR 0001) */}
-      <div className='space-y-2'>
-        <p className='text-sm text-muted-foreground'>
-          Chamado {vaga.chamado} · Código {vaga.codigoVaga}
-        </p>
-        <h2 className='text-2xl font-bold tracking-tight'>{vaga.cargo}</h2>
-        <div className='flex flex-wrap items-center gap-2'>
-          <StatusBadge status={vaga.status} />
-          {acao && (
-            <Badge variant='secondary'>
-              <acao.icon />
-              {acao.label}
-            </Badge>
-          )}
-          <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='space-y-2'>
+          <p className='text-sm text-muted-foreground'>
+            Chamado {vaga.chamado} · Código {vaga.codigoVaga}
+          </p>
+          <h2 className='text-2xl font-bold tracking-tight'>{vaga.cargo}</h2>
+          <div className='flex flex-wrap items-center gap-2'>
+            <StatusBadge status={vaga.status} />
+            {acao && (
+              <Badge variant='secondary'>
+                <acao.icon />
+                {acao.label}
+              </Badge>
+            )}
+            <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+          </div>
+        </div>
+        <div className='flex items-center gap-2'>
+          <Button variant='outline' size='sm' asChild>
+            <Link to='/vagas/$vagaId/editar' params={{ vagaId: vaga.id }}>
+              <Pencil className='size-4' />
+              Editar
+            </Link>
+          </Button>
+          <MudarStatus vaga={vaga} />
         </div>
       </div>
 

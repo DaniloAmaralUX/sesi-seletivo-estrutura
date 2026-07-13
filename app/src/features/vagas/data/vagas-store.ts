@@ -1,7 +1,7 @@
 import { differenceInBusinessDays } from 'date-fns'
 import { create } from 'zustand'
-import { podeTransicionar } from './transicoes'
 import { type StatusVaga, type Vaga, type VagaCreateInput } from './schema'
+import { podeTransicionar } from './transicoes'
 import { vagas as vagasSeed } from './vagas'
 
 // Porta de persistência (mock em memória). É o ÚNICO ponto de mutação das
