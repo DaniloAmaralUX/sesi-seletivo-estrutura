@@ -1,0 +1,91 @@
+# CLAUDE.md — Contrato operacional do SESI Processo Seletivo
+
+Todo agente lê este arquivo a cada sessão. É o contrato do repositório: o que é o projeto, como rodar,
+que linguagem usar e como trabalhamos (o loop Compound Engineering). Mantenha-o curto e atual.
+
+## O que é
+
+Sistema de RH/**Gestão de Vagas** do SESI. A entidade central é a **Vaga**. O produto vive num monorepo
+simples: os **docs** e o conhecimento na raiz, o **app** (SPA React) em `app/`.
+
+- Fundação de produto/domínio: [`CONTEXT.md`](CONTEXT.md) (linguagem ubíqua — **fonte única de termos**),
+  [`docs/product/PRD-sistema-rh-gestao-vagas.md`](docs/product/PRD-sistema-rh-gestao-vagas.md),
+  [`docs/adr/`](docs/adr/) (decisões duras), [`docs/design/`](docs/design/) (IA + design system).
+- Norte de arquitetura de front: [`docs/engineering/arquitetura-de-modulos.md`](docs/engineering/arquitetura-de-modulos.md).
+- Stack e versões: [`docs/engineering/stack.md`](docs/engineering/stack.md).
+
+## Como rodar (o app vive em `app/`)
+
+```bash
+cd app
+pnpm install
+pnpm dev            # dev server (Vite 8 / Rolldown, HMR)
+pnpm build          # tsc -b + build de produção
+pnpm lint           # ESLint 10
+pnpm format:check   # Prettier 3 (checagem)
+pnpm knip           # código/exports mortos
+pnpm test           # Vitest 4 (browser mode, Playwright/chromium)
+pnpm test:browser:install   # instala o chromium do Playwright (1ª vez / no CI)
+```
+
+Antes de abrir PR: `cd app && pnpm lint && pnpm format:check && pnpm test && pnpm build` devem passar.
+O CI (`.github/workflows/ci.yml`, na **raiz**) roda esse mesmo conjunto sobre `app/`.
+
+## Linguagem ubíqua (invariantes que NÃO se violam)
+
+Use sempre os termos canônicos do [`CONTEXT.md`](CONTEXT.md). Os inegociáveis:
+
+- **Dois eixos independentes.** Toda Vaga tem, ao mesmo tempo, um **Status** (situação: Aberta, Suspensa,
+  Congelada, Cancelada, Finalizada, Arquivada) e uma **Ação atual** (uma de 10 etapas ordenadas). Eles
+  **nunca se misturam** (ADR [0001](docs/adr/0001-status-e-acao-como-eixos-independentes.md)).
+- **SLA pertence só à Vaga.** Meta de **20 dias úteis**; começa na abertura, congela na *Divulgação do
+  resultado*; **pausa** em Suspensa/Congelada. *Tempo do gestor* e *Tempo do jurídico* são **medições, não
+  SLAs** — nunca chamá-los de "SLA de X".
+- **Dia útil** exclui fins de semana, feriados nacionais (inclusive móveis) e **feriados próprios da Unidade**
+  (ADR [0002](docs/adr/0002-sla-dias-uteis-com-motor-de-feriados-proprio.md)). *Tempo do jurídico* corre em
+  dias **corridos**.
+- **Atores com login:** Recrutador/a (RH), Gestora de RH, Administrador. *Gestor solicitante* e *Jurídico*
+  são **dados, não usuários**.
+- **Fora do escopo:** candidato **não** é entidade gerida (sem CRUD de candidato). A Vaga guarda só campos
+  (candidato selecionado, nº aplicados, banco).
+- **Em aberto ⏳:** semântica de **Reabertura** (novo registro vinculado vs. reuso) — decisão de produto
+  pendente; não assuma sem confirmar.
+- 🔒 **LGPD:** *Gênero* é dado sensível de candidato (exige finalidade). Trate dados pessoais com cuidado.
+
+## Convenções de código
+
+Siga [`docs/engineering/arquitetura-de-modulos.md`](docs/engineering/arquitetura-de-modulos.md). Em resumo:
+
+- **Módulos profundos, interface pequena.** Modelo a imitar: `app/src/hooks/use-table-url-state.ts`
+  (config declarativa + dependências **injetadas** + retorno de dados, sem efeitos escondidos). Reuse os
+  primitivos de `app/src/components/data-table/` e as utils puras de `app/src/lib/`.
+- **Schema como fonte única.** Entidades e search params de rota derivam de **Zod** (`features/*/data/schema.ts`).
+- **Domínio puro é in-process.** O motor de SLA e a matriz Status↔Ação são funções puras (feriados são
+  **dado injetado**, não I/O) → testam direto no Vitest, sem mocks. Não misturar com renderização.
+- **Cores por token.** Status/SLA leem tokens `--status-*` / `--sla-*` em `app/src/styles/theme.css`
+  (OKLCH, dentro de `@theme`), não strings de Tailwind soltas.
+- **RBAC no `beforeLoad`** do layout pathless `app/src/routes/_authenticated/route.tsx` (o dado de papel já
+  existe em `stores/auth-store.ts`; falta só aplicar).
+- **Teste na interface** do módulo (comportamento observável), não no estado interno. Ao aprofundar um
+  módulo raso, **substitua** os testes antigos — não empilhe camadas.
+
+## Como trabalhamos — loop Compound Engineering
+
+O trabalho flui por **brainstorm → plan → work → simplify → review → compound**. Regras:
+
+- **Plan-first.** Feature nasce de um plano (`/ce-brainstorm` → `/ce-plan`, salvo em `docs/plans/`) antes de
+  código. Bug começa em `/ce-debug`.
+- **Review antes de merge.** `/ce-code-review` no branch/PR; CI verde é obrigatório.
+- **Compõe no fim.** Ao resolver algo não-óbvio, `/ce-compound` documenta o aprendizado em
+  [`docs/solutions/`](docs/solutions/) — é o que faz o próximo loop começar mais esperto.
+- **Isolamento.** Trabalho não-trivial em branch/worktree (`/ce-worktree`).
+- **`CONCEPTS.md` = `CONTEXT.md`.** Este projeto **não** cria um `CONCEPTS.md` separado; o mapa de conceitos
+  canônico é o [`CONTEXT.md`](CONTEXT.md). `ce-compound`/`ce-compound-refresh` devem atualizar o `CONTEXT.md`
+  quando surgir vocabulário durável de domínio.
+- Âncora de produto upstream: [`STRATEGY.md`](STRATEGY.md) (lida por ideate/brainstorm/plan).
+
+## Estado atual (2026-07)
+
+App ainda é ~100% o template `shadcn-admin` (frontend-only/mock, dados via `faker`), **sem código de domínio
+SESI**. Sequência recomendada para o front (ver arquitetura de módulos §5): schema da Vaga → `<DataTable>`
+genérico → motor de SLA puro + testes → tokens `--status-*` → tela-lista → RBAC → persistência.
