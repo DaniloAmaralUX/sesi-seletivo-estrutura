@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { ACOES_VAGA, STATUS_VAGA, vagaSchema, type Vaga } from './schema'
+import {
+  ACOES_VAGA,
+  STATUS_VAGA,
+  vagaCreateSchema,
+  vagaSchema,
+  type Vaga,
+} from './schema'
 import { vagas } from './vagas'
 
 // Vaga mínima válida (só campos obrigatórios)
@@ -58,6 +64,51 @@ describe('vagaSchema', () => {
       motivoCancelamento: 'Orçamento congelado',
     })
     expect(comMotivo.success).toBe(true)
+  })
+})
+
+describe('vagaCreateSchema (campos mínimos B5)', () => {
+  // Campos mínimos B5, SEM dataRecebimento (progressivo) — não deve bloquear.
+  const criarMinimo = {
+    chamado: 'CH-9001',
+    gestorSolicitante: 'Gestor',
+    unidade: 'SESI Recife',
+    area: 'Educação',
+    cargo: 'Analista',
+    tipoContrato: 'indeterminado' as const,
+    recrutadora: 'Recrutadora',
+    dataAbertura: new Date('2026-07-01'),
+  }
+
+  it('aceita criação sem dataRecebimento (campo progressivo)', () => {
+    const result = vagaCreateSchema.safeParse(criarMinimo)
+    expect(result.success).toBe(true)
+  })
+
+  it('aplica default pcd=false quando ausente', () => {
+    const result = vagaCreateSchema.parse(criarMinimo)
+    expect(result.pcd).toBe(false)
+  })
+
+  it('aceita só código quando não há chamado (regra "e/ou")', () => {
+    const { chamado: _chamado, ...semChamado } = criarMinimo
+    const result = vagaCreateSchema.safeParse({
+      ...semChamado,
+      codigoVaga: 'VG-2026-999',
+    })
+    expect(result.success).toBe(true)
+  })
+
+  it('rejeita quando faltam chamado e código', () => {
+    const { chamado: _chamado, ...semChamado } = criarMinimo
+    const result = vagaCreateSchema.safeParse(semChamado)
+    expect(result.success).toBe(false)
+  })
+
+  it('rejeita quando falta um campo mínimo obrigatório (cargo)', () => {
+    const { cargo: _cargo, ...semCargo } = criarMinimo
+    const result = vagaCreateSchema.safeParse(semCargo)
+    expect(result.success).toBe(false)
   })
 })
 

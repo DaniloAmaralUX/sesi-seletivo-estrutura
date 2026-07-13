@@ -118,7 +118,6 @@ export const vagaCreateSchema = vagaObjectSchema
     tipoContrato: true,
     recrutadora: true,
     dataAbertura: true,
-    dataRecebimento: true,
     nivel: true,
     funcao: true,
     motivoContratacao: true,
@@ -127,6 +126,9 @@ export const vagaCreateSchema = vagaObjectSchema
   .extend({
     chamado: z.string().optional(),
     codigoVaga: z.string().optional(),
+    // Progressivo (B5): não bloqueia a criação; o store usa dataAbertura como
+    // fallback quando vazio.
+    dataRecebimento: z.coerce.date().optional(),
     pcd: z.boolean().default(false),
   })
   .refine((v) => Boolean(v.chamado?.trim() || v.codigoVaga?.trim()), {
