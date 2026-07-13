@@ -9,6 +9,11 @@ on:
     branches:
       - main
 
+# O app (Vite/React) vive em app/; todos os passos `run` operam lá.
+defaults:
+  run:
+    working-directory: app
+
 jobs:
   install-lint-build:
     runs-on: ubuntu-latest
@@ -17,13 +22,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Install pnpm
-        run: npm install -g pnpm
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
