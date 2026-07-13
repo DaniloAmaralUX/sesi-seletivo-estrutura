@@ -112,6 +112,20 @@ sandbox/permissões do harness.
 
 ## Estado atual (2026-07)
 
-App ainda é ~100% o template `shadcn-admin` (frontend-only/mock, dados via `faker`), **sem código de domínio
-SESI**. Sequência recomendada para o front (ver arquitetura de módulos §5): schema da Vaga → `<DataTable>`
-genérico → motor de SLA puro + testes → tokens `--status-*` → tela-lista → RBAC → persistência.
+Protótipo funcional com **domínio SESI implementado** (frontend-only/mock, sem backend — B3 em aberto). O
+template `shadcn-admin` foi limpo (Loop 0: sem features demo, Clerk, branding). Entregue:
+
+- **Vagas** (`app/src/features/vagas/`): schema Zod (fonte única), lista + detalhe (dois eixos, tabs),
+  **CRUD** (criar/editar via form) e **mudança de Status** pela matriz de transições B1.
+- **Store mock** (`data/vagas-store.ts`) — a **porta de persistência**: único ponto de mutação; trocar mock
+  por API = reescrever só este arquivo. Guia: [`docs/engineering/handoff-dev.md`](docs/engineering/handoff-dev.md).
+- **Domínio puro** (`lib/`): motor de **SLA em dias úteis** + **feriados por Unidade** (ADR 0002),
+  matriz de **transições B1** (`data/transicoes.ts`) — funções puras, testadas direto no Vitest.
+- **Painel da Gestora de RH** (`app/src/features/dashboard/`): indicadores de SLA e pipeline (recharts),
+  agregações puras (`lib/indicadores.ts`).
+- **Deploy-ready** para a Vercel: `app/vercel.json` (rewrites SPA). O deploy exige a conta Vercel do
+  usuário (importar o repo em vercel.com/new, Root Directory = `app`) — ver handoff.
+
+**Pendências conhecidas:** RBAC no `beforeLoad` (papel já existe em `stores/auth-store.ts`); backend/auth
+reais (B3); histórico de status real (RF16, hoje placeholder); N1/N2 do vocabulário (validação com RH).
+Sequência de referência da arquitetura de módulos §5 já percorrida até persistência (mock).
