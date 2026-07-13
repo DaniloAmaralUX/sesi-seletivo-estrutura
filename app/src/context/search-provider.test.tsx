@@ -123,7 +123,9 @@ describe('SearchProvider and CommandMenu', () => {
 
     await openCommandPalette(screen)
 
-    await userEvent.click(getByRole('option', { name: 'Configurações Aparência' }))
+    await userEvent.click(
+      getByRole('option', { name: 'Configurações Aparência' })
+    )
 
     expect(mocks.navigate).toHaveBeenCalledWith({ to: '/settings/appearance' })
     await expect
