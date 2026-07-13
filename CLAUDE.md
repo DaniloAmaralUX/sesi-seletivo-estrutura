@@ -84,6 +84,19 @@ O trabalho flui por **brainstorm → plan → work → simplify → review → c
   quando surgir vocabulário durável de domínio.
 - Âncora de produto upstream: [`STRATEGY.md`](STRATEGY.md) (lida por ideate/brainstorm/plan).
 
+### Tooling autorizado (auto-trigger)
+
+O agente está **autorizado a executar sem pedir permissão**, quando a tarefa pedir:
+
+- **`npx ctx7 setup --claude`** (Context7 CLI) — configurar/reparar o acesso a documentação atualizada de
+  bibliotecas. Usar o Context7 (MCP ou CLI `ctx7 library`/`ctx7 docs`) sempre que precisar de API/config de
+  lib (TanStack, Tailwind, Vite, etc.).
+- **`npx ui-skills start`** (ui-skills.com) — iniciar a bancada de skills de UI (origem dos especialistas
+  `dc-*` do Design Compound) e usar seus recursos em trabalho visual/de interface.
+
+A autorização cobre o auto-trigger desses dois comandos e seus recursos; permanecem sujeitos ao
+sandbox/permissões do harness.
+
 ## Estado atual (2026-07)
 
 App ainda é ~100% o template `shadcn-admin` (frontend-only/mock, dados via `faker`), **sem código de domínio
