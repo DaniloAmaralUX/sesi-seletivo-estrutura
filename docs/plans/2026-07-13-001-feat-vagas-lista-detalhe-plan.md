@@ -124,6 +124,18 @@ start`, especialistas `dc-*`) para o trabalho visual (tokens `--status-*`, badge
 4. Abrir PR → CI verde. Depois: `/ce-simplify-code` → `/ce-code-review` → merge → `/ce-compound`
    (documentar o aprendizado do `<DataTable>` genérico e da modelagem dos dois eixos em `docs/solutions/`).
 
+## Contexto de entrega (atualização 2026-07-13)
+
+- **A entrega do repo é um protótipo de alta fidelidade com dados mockados + handoff para dev** (ver
+  STRATEGY.md § Natureza da entrega). Esta fatia é a primeira tela desse protótipo: comportamento fiel
+  (filtros, URL state, estados vazios) importa tanto quanto aparência; mock isolado em `features/vagas/data/`.
+- **Deploy alvo: Vercel** (não Netlify — o `app/netlify.toml` é resíduo do template; remover na limpeza).
+- **Dependência de produto (dúvidas N1/N2 — docs/product/duvidas-requisitos-v2.pdf):** o vocabulário real
+  da planilha (10 STATUS / 34 AÇÕES) diverge dos enums canônicos (6/10). Até o de-para com o RH, os enums
+  canônicos entram como **proposta** — implementar como dado (arrays em `data/data.tsx`), não como
+  hard-code espalhado, para o remapeamento ser barato. O protótipo serve justamente para validar isso nos
+  testes com usuários.
+
 ## Riscos / notas
 - **Não** implementar SLA aqui — só os eixos. Misturar puxaria a Fase 2 inteira.
 - Manter o genérico `<DataTable>` com interface pequena; se crescer demais, é sinal de aprofundar errado.
