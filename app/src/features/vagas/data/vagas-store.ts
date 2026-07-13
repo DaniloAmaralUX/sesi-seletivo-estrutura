@@ -1,5 +1,6 @@
-import { differenceInBusinessDays } from 'date-fns'
 import { create } from 'zustand'
+import { feriadosDaUnidadeNoIntervalo } from '../lib/feriados'
+import { diasUteis } from '../lib/sla'
 import { type StatusVaga, type Vaga, type VagaCreateInput } from './schema'
 import { podeTransicionar } from './transicoes'
 import { vagas as vagasSeed } from './vagas'
@@ -23,10 +24,15 @@ function proximoId(vagas: Vaga[]): string {
   return `VAGA-${String(maior + 1).padStart(4, '0')}`
 }
 
-// SLA no create é PROVISÓRIO: dias úteis sem feriados (date-fns). O motor real
-// com feriados por Unidade é o Loop 3 (ADR 0002) e substitui este cálculo.
-function slaInicialDiasUteis(dataAbertura: Date): number {
-  return Math.max(0, differenceInBusinessDays(new Date(), dataAbertura))
+// SLA de uma vaga recém-criada: dias úteis da abertura até hoje, com os
+// feriados da Unidade (motor real do ADR 0002).
+function slaInicialDiasUteis(dataAbertura: Date, unidade: string): number {
+  const hoje = new Date()
+  return diasUteis(
+    dataAbertura,
+    hoje,
+    feriadosDaUnidadeNoIntervalo(unidade, dataAbertura, hoje)
+  )
 }
 
 export const useVagasStore = create<VagasState>()((set, get) => ({
@@ -58,7 +64,7 @@ export const useVagasStore = create<VagasState>()((set, get) => ({
       acaoAtual: 'solicitacao-recebida',
       dataAcao: input.dataAbertura,
       observacoes: input.observacoes,
-      slaDiasUteis: slaInicialDiasUteis(input.dataAbertura),
+      slaDiasUteis: slaInicialDiasUteis(input.dataAbertura, input.unidade),
     }
     set({ vagas: [nova, ...vagas] })
     return nova

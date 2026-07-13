@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { SLA_META_DIAS_UTEIS, slaSeverity } from './sla'
+import { feriadosDaUnidade } from './feriados'
+import {
+  SLA_META_DIAS_UTEIS,
+  calcularSlaDiasUteis,
+  diasUteis,
+  slaSeverity,
+} from './sla'
+
+const d = (iso: string) => new Date(iso + 'T00:00:00')
 
 describe('slaSeverity', () => {
   it('retorna ok abaixo de 15 dias úteis', () => {
@@ -21,5 +29,70 @@ describe('slaSeverity', () => {
 describe('SLA_META_DIAS_UTEIS', () => {
   it('é 20 dias úteis (ADR 0002)', () => {
     expect(SLA_META_DIAS_UTEIS).toBe(20)
+  })
+})
+
+describe('diasUteis (motor de dias úteis)', () => {
+  it('mesmo dia é 0', () => {
+    expect(diasUteis(d('2026-07-13'), d('2026-07-13'), [])).toBe(0)
+  })
+
+  it('conta seg→sex como 4 (uma semana útil, sem feriados)', () => {
+    // 2026-07-13 é segunda; 2026-07-17 é sexta.
+    expect(diasUteis(d('2026-07-13'), d('2026-07-17'), [])).toBe(4)
+  })
+
+  it('exclui o fim de semana', () => {
+    // sexta 17 → segunda 20: só a segunda conta (sáb/dom fora).
+    expect(diasUteis(d('2026-07-17'), d('2026-07-20'), [])).toBe(1)
+  })
+
+  it('exclui um feriado nacional no intervalo', () => {
+    // 2026-05-01 (Dia do Trabalho, sexta) cai no intervalo qui 30/04 → seg 04/05.
+    const feriados = feriadosDaUnidade('SESI Recife', 2026)
+    const semFeriado = diasUteis(d('2026-04-30'), d('2026-05-04'), [])
+    const comFeriado = diasUteis(d('2026-04-30'), d('2026-05-04'), feriados)
+    expect(comFeriado).toBe(semFeriado - 1)
+  })
+
+  it('intervalo invertido é 0', () => {
+    expect(diasUteis(d('2026-07-17'), d('2026-07-13'), [])).toBe(0)
+  })
+})
+
+describe('calcularSlaDiasUteis (ponto de congelamento)', () => {
+  const feriados = feriadosDaUnidade('SESI Recife', 2026)
+
+  it('congela na Divulgação do resultado quando presente', () => {
+    const sla = calcularSlaDiasUteis(
+      {
+        dataAbertura: d('2026-07-13'),
+        dataAcao: d('2026-07-31'),
+        divulgacaoResultado: d('2026-07-17'),
+      },
+      feriados
+    )
+    // abertura seg 13 → divulgação sex 17 = 4 dias úteis (ignora dataAcao posterior)
+    expect(sla).toBe(4)
+  })
+
+  it('sem divulgação, usa o encerramento', () => {
+    const sla = calcularSlaDiasUteis(
+      {
+        dataAbertura: d('2026-07-13'),
+        dataAcao: d('2026-07-31'),
+        dataEncerramento: d('2026-07-15'),
+      },
+      feriados
+    )
+    expect(sla).toBe(2) // seg13 → qua15
+  })
+
+  it('sem divulgação nem encerramento, usa a última ação (pausa aproximada)', () => {
+    const sla = calcularSlaDiasUteis(
+      { dataAbertura: d('2026-07-13'), dataAcao: d('2026-07-16') },
+      feriados
+    )
+    expect(sla).toBe(3) // seg13 → qui16
   })
 })

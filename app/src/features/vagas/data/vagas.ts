@@ -1,5 +1,6 @@
 import { fakerPT_BR as faker } from '@faker-js/faker'
-import { SLA_META_DIAS_UTEIS } from '../lib/sla'
+import { feriadosDaUnidadeNoIntervalo } from '../lib/feriados'
+import { calcularSlaDiasUteis } from '../lib/sla'
 import { ACOES_VAGA, vagaSchema, type StatusVaga, type Vaga } from './schema'
 
 // Seed fixa p/ dados determinísticos entre execuções
@@ -13,14 +14,6 @@ function somaDias(data: Date, dias: number): Date {
 
 function repete(status: StatusVaga, vezes: number): StatusVaga[] {
   return Array.from({ length: vezes }, () => status)
-}
-
-// ~25% das vagas estouram a meta p/ exercitar o indicador de SLA
-function gerarSla(min: number, max: number): number {
-  const estourada = faker.number.int({ min: 1, max: 100 }) <= 25
-  return estourada
-    ? faker.number.int({ min: SLA_META_DIAS_UTEIS, max })
-    : faker.number.int({ min, max: SLA_META_DIAS_UTEIS - 1 })
 }
 
 const UNIDADES = [
@@ -219,6 +212,7 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
     : undefined
 
   const area = origem?.area ?? faker.helpers.arrayElement(AREAS)
+  const unidade = origem?.unidade ?? faker.helpers.arrayElement(UNIDADES)
   const tipoContrato =
     origem?.tipoContrato ??
     faker.helpers.weightedArrayElement([
@@ -255,6 +249,15 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
         ? faker.helpers.arrayElement(OBSERVACOES_CONGELADA)
         : undefined
 
+  // SLA em dias úteis calculado pelo motor real (ADR 0002), com os feriados da
+  // Unidade — substitui o valor aleatório antigo. Ponto de congelamento:
+  // divulgação → encerramento → última ação.
+  const congelamento = divulgacaoResultado ?? dataEncerramento ?? dataAcao
+  const slaDiasUteis = calcularSlaDiasUteis(
+    { dataAbertura, dataAcao, divulgacaoResultado, dataEncerramento },
+    feriadosDaUnidadeNoIntervalo(unidade, dataAbertura, congelamento)
+  )
+
   return {
     id: `VAGA-${String(indice + 1).padStart(4, '0')}`,
     chamado: `CH-${NUMEROS_CHAMADO[indice]}`,
@@ -264,7 +267,7 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
     fonteDosDados: importada ? 'CONTROLE_DE_VAGAS_2025.xlsx' : undefined,
     gestorSolicitante:
       origem?.gestorSolicitante ?? faker.helpers.arrayElement(GESTORES),
-    unidade: origem?.unidade ?? faker.helpers.arrayElement(UNIDADES),
+    unidade,
     area,
     tipoContrato,
     motivoContratacao: faker.helpers.maybe(
@@ -281,11 +284,7 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
     acaoAtual,
     dataAcao,
     observacoes,
-    slaDiasUteis: terminal
-      ? gerarSla(8, 35)
-      : status === 'aberta'
-        ? gerarSla(1, 28)
-        : gerarSla(5, 30),
+    slaDiasUteis,
     dataEncaminhamentoGestor,
     dataRetornoGestor,
     chamadoJuridico,
