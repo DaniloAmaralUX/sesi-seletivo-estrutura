@@ -90,16 +90,17 @@ CI na raiz (`.github/workflows/ci.yml`) roda lint/format/test/build sobre `app/`
 O app está **deploy-ready**: `app/vercel.json` tem os rewrites de SPA (necessários para o roteamento
 client-side do TanStack Router em deep-links). Para publicar:
 
-**Opção recomendada — importar o repositório (auto-deploy a cada push):**
-1. Em [vercel.com/new](https://vercel.com/new), importe `DaniloAmaralUX/sesi-seletivo-estrutura`.
-2. O `vercel.json` na **raiz** já builda o `app/` e serve como SPA — não é preciso ajustar o Root
-   Directory. (Alternativa equivalente: deixar o `vercel.json` da raiz de lado e setar **Root
-   Directory = `app`** nas configurações do projeto; aí o Vercel usa o `app/vercel.json`.)
-3. Deploy. A cada push na branch, o Vercel refaz o deploy (preview em branches, produção na principal).
+**Importar o repositório (auto-deploy a cada push):**
+1. Em [vercel.com/new](https://vercel.com/new) (ou no projeto já existente → **Settings → Build &
+   Deployment**), defina **Root Directory = `app`**. O app vive nesse subdiretório e a **raiz do repo
+   não tem `package.json`** — sem esse ajuste, o Vercel builda a raiz vazia e serve **404**.
+2. Com Root Directory = `app`, o Vercel detecta **Vite + pnpm** nativamente (via `app/pnpm-lock.yaml`)
+   e usa o `app/vercel.json` (rewrites de SPA para os deep-links do TanStack Router).
+3. Deploy. A cada push, o Vercel refaz (preview em branches, produção na principal).
 
-> ⚠️ O app vive em `app/` e a **raiz do repo não tem `package.json`**. Sem o `vercel.json` da raiz
-> **e** sem Root Directory = `app`, o Vercel não acha o app e serve **404** — foi o sintoma inicial do
-> primeiro deploy.
+> ⚠️ **Não** tente evitar o Root Directory com um `vercel.json` na raiz que faz `cd app` — o Vercel não
+> detecta o pnpm fora do subdiretório e o build falha. O caminho nativo (Root Directory = `app`) é o
+> confiável.
 
 **Opção CLI (precisa de login/token):**
 ```bash
