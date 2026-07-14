@@ -36,6 +36,10 @@ Controla o **cronômetro de SLA**. Seis valores:
 | **Finalizada** | Encerrada **com** contratação | encerra |
 | **Arquivada** | Fora da operação; preserva histórico (estado pós-terminal) | não conta |
 
+**Matriz de transições (B1)** — nem todo Status vai para qualquer outro. Regra vigente (dado remapeável,
+não hard-coded): Aberta → {Suspensa, Congelada, Cancelada, Finalizada}; Suspensa/Congelada → {Aberta,
+Cancelada}; Finalizada/Cancelada → Arquivada; Arquivada é terminal. Cancelar exige **motivo**.
+
 ### Ação atual (etapa no processo seletivo)
 
 Onde a Vaga está no fluxo. Dez etapas **ordenadas**:

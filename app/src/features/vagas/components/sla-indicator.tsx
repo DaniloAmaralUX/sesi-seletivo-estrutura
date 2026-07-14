@@ -28,7 +28,7 @@ export function SlaIndicator({ diasUteis, className }: SlaIndicatorProps) {
   return (
     <span
       className={cn(
-        'flex items-center gap-1.5 text-sm font-medium tabular-nums',
+        'flex items-center gap-1.5 font-mono text-sm font-medium tabular-nums',
         severity.className,
         className
       )}

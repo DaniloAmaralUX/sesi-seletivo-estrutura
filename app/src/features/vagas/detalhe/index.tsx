@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, format } from 'date-fns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ptBR } from 'date-fns/locale'
-import { ArrowLeft, History, RotateCcw } from 'lucide-react'
+import { ArrowLeft, History, Pencil, RotateCcw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,10 +18,11 @@ import { SlaIndicator } from '../components/sla-indicator'
 import { StatusBadge } from '../components/status-badge'
 import { acaoOptions } from '../data/data'
 import { type Vaga } from '../data/schema'
-import { vagas } from '../data/vagas'
+import { useVaga } from '../data/vagas-store'
 import { AcaoStepper } from './acao-stepper'
 import { CampoLinha } from './campo-linha'
 import { CampoSensivel } from './campo-sensivel'
+import { MudarStatus } from './mudar-status'
 
 const ORIGEM_LABELS: Record<Vaga['origemDoCadastro'], string> = {
   manual: 'Manual',
@@ -64,7 +65,7 @@ export function VagaDetalhePage() {
 }
 
 export function VagaDetalhe({ vagaId }: { vagaId: string }) {
-  const vaga = vagas.find((v) => v.id === vagaId)
+  const vaga = useVaga(vagaId)
 
   return (
     <>
@@ -112,27 +113,36 @@ function VagaNaoEncontrada() {
 function DetalheConteudo({ vaga }: { vaga: Vaga }) {
   const acao = acaoOptions.find((opcao) => opcao.value === vaga.acaoAtual)
   // Vaga de origem da reabertura — exibida pelo chamado (identificador de exibição)
-  const vagaOrigem = vaga.reaberturaDe
-    ? vagas.find((v) => v.id === vaga.reaberturaDe)
-    : undefined
+  const vagaOrigem = useVaga(vaga.reaberturaDe ?? '')
 
   return (
     <>
       {/* Header da vaga: os DOIS EIXOS (Status + Ação atual) lado a lado (ADR 0001) */}
-      <div className='space-y-2'>
-        <p className='text-sm text-muted-foreground'>
-          Chamado {vaga.chamado} · Código {vaga.codigoVaga}
-        </p>
-        <h2 className='text-2xl font-bold tracking-tight'>{vaga.cargo}</h2>
-        <div className='flex flex-wrap items-center gap-2'>
-          <StatusBadge status={vaga.status} />
-          {acao && (
-            <Badge variant='secondary'>
-              <acao.icon />
-              {acao.label}
-            </Badge>
-          )}
-          <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+      <div className='flex flex-wrap items-start justify-between gap-3'>
+        <div className='space-y-2'>
+          <p className='text-sm text-muted-foreground'>
+            Chamado {vaga.chamado} · Código {vaga.codigoVaga}
+          </p>
+          <h2 className='text-2xl font-bold tracking-tight'>{vaga.cargo}</h2>
+          <div className='flex flex-wrap items-center gap-2'>
+            <StatusBadge status={vaga.status} />
+            {acao && (
+              <Badge variant='secondary'>
+                <acao.icon />
+                {acao.label}
+              </Badge>
+            )}
+            <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+          </div>
+        </div>
+        <div className='flex items-center gap-2'>
+          <Button variant='outline' size='sm' asChild>
+            <Link to='/vagas/$vagaId/editar' params={{ vagaId: vaga.id }}>
+              <Pencil className='size-4' />
+              Editar
+            </Link>
+          </Button>
+          <MudarStatus vaga={vaga} />
         </div>
       </div>
 

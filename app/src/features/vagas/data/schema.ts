@@ -34,62 +34,130 @@ export type AcaoVaga = z.infer<typeof acaoVagaSchema>
 export const PAPEIS = ['recrutadora', 'gestora-rh', 'admin'] as const
 export type Papel = (typeof PAPEIS)[number]
 
-export const vagaSchema = z
-  .object({
-    id: z.string(),
-    // Nº do chamado — identificador de exibição da Vaga
-    chamado: z.string(),
-    codigoVaga: z.string(),
-    dataRecebimento: z.coerce.date(),
-    origemDoCadastro: z.enum(['manual', 'importacao']),
-    // Só para vagas importadas (ex.: planilha de origem)
-    fonteDosDados: z.string().optional(),
-    gestorSolicitante: z.string(),
-    unidade: z.string(),
-    area: z.string(),
-    tipoContrato: z.enum([
-      'determinado',
-      'indeterminado',
-      'estagiario',
-      'intermitente',
-    ]),
-    motivoContratacao: z.string().optional(),
-    cargo: z.string(),
-    nivel: z.enum(['I', 'II', 'III', 'IV', 'V', 'VI']).optional(),
-    funcao: z.string().optional(),
-    pcd: z.boolean(),
-    recrutadora: z.string(),
-    dataAbertura: z.coerce.date(),
-    status: statusVagaSchema,
-    acaoAtual: acaoVagaSchema,
-    dataAcao: z.coerce.date(),
-    observacoes: z.string().optional(),
-    // Mock precomputado — o motor real de dias úteis é Fase 2 (ADR 0002)
-    slaDiasUteis: z.number(),
-    dataEncaminhamentoGestor: z.coerce.date().optional(),
-    dataRetornoGestor: z.coerce.date().optional(),
-    chamadoJuridico: z.string().optional(),
-    aberturaChamadoJuridico: z.coerce.date().optional(),
-    recebimentoParecerJuridico: z.coerce.date().optional(),
-    divulgacaoResultado: z.coerce.date().optional(),
-    previsaoAdmissao: z.coerce.date().optional(),
-    // 🔒 Dados sensíveis de candidato (LGPD) — visíveis só para Admin (B7)
-    candidatoSelecionado: z.string().optional(),
-    genero: z.enum(['feminino', 'masculino', 'nao-informado']).optional(),
-    candidatoInterno: z.boolean().optional(),
-    gerouBanco: z.boolean().optional(),
-    qtdCandidatosAplicados: z.number().optional(),
-    // Reabertura = NOVO registro vinculado à Vaga anterior
-    reaberturaDe: z.string().optional(),
-    dataEncerramento: z.coerce.date().optional(),
-    motivoCancelamento: z.string().optional(),
-  })
-  .refine(
-    (vaga) => vaga.status !== 'cancelada' || Boolean(vaga.motivoCancelamento),
-    {
+// Objeto base — a fonte única de campos. O `vagaSchema` (com refine) e os
+// schemas de criar/editar derivam daqui via pick/omit.
+export const vagaObjectSchema = z.object({
+  id: z.string(),
+  // Nº do chamado — identificador de exibição da Vaga
+  chamado: z.string(),
+  codigoVaga: z.string(),
+  dataRecebimento: z.coerce.date(),
+  origemDoCadastro: z.enum(['manual', 'importacao']),
+  // Só para vagas importadas (ex.: planilha de origem)
+  fonteDosDados: z.string().optional(),
+  gestorSolicitante: z.string(),
+  unidade: z.string(),
+  area: z.string(),
+  tipoContrato: z.enum([
+    'determinado',
+    'indeterminado',
+    'estagiario',
+    'intermitente',
+  ]),
+  motivoContratacao: z.string().optional(),
+  cargo: z.string(),
+  nivel: z.enum(['I', 'II', 'III', 'IV', 'V', 'VI']).optional(),
+  funcao: z.string().optional(),
+  pcd: z.boolean(),
+  recrutadora: z.string(),
+  dataAbertura: z.coerce.date(),
+  status: statusVagaSchema,
+  acaoAtual: acaoVagaSchema,
+  dataAcao: z.coerce.date(),
+  observacoes: z.string().optional(),
+  // Mock precomputado — o motor real de dias úteis é Fase 2 (ADR 0002)
+  slaDiasUteis: z.number(),
+  dataEncaminhamentoGestor: z.coerce.date().optional(),
+  dataRetornoGestor: z.coerce.date().optional(),
+  chamadoJuridico: z.string().optional(),
+  aberturaChamadoJuridico: z.coerce.date().optional(),
+  recebimentoParecerJuridico: z.coerce.date().optional(),
+  divulgacaoResultado: z.coerce.date().optional(),
+  previsaoAdmissao: z.coerce.date().optional(),
+  // 🔒 Dados sensíveis de candidato (LGPD) — visíveis só para Admin (B7)
+  candidatoSelecionado: z.string().optional(),
+  genero: z.enum(['feminino', 'masculino', 'nao-informado']).optional(),
+  candidatoInterno: z.boolean().optional(),
+  gerouBanco: z.boolean().optional(),
+  qtdCandidatosAplicados: z.number().optional(),
+  // Reabertura = NOVO registro vinculado à Vaga anterior
+  reaberturaDe: z.string().optional(),
+  dataEncerramento: z.coerce.date().optional(),
+  motivoCancelamento: z.string().optional(),
+})
+
+// Regra invariante: motivo obrigatório quando cancelada (CONTEXT.md).
+const exigeMotivoAoCancelar = (
+  vaga: { status: StatusVaga; motivoCancelamento?: string },
+  ctx: z.RefinementCtx
+) => {
+  if (vaga.status === 'cancelada' && !vaga.motivoCancelamento) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
       message: 'motivoCancelamento é obrigatório quando status = cancelada',
       path: ['motivoCancelamento'],
-    }
-  )
+    })
+  }
+}
+
+export const vagaSchema = vagaObjectSchema.superRefine(exigeMotivoAoCancelar)
 
 export type Vaga = z.infer<typeof vagaSchema>
+
+// B5 — campos que a usuária preenche ao CRIAR. O sistema gera id, codigoVaga
+// (se vazio), origemDoCadastro, status, acaoAtual, dataAcao e slaDiasUteis.
+// "Nº do chamado e/ou código" → ambos opcionais aqui, com refine exigindo ao
+// menos um. Demais mínimos (unidade/área, gestor, cargo, tipo, recrutadora,
+// data de abertura) são obrigatórios; o resto é progressivo.
+export const vagaCreateSchema = vagaObjectSchema
+  .pick({
+    gestorSolicitante: true,
+    unidade: true,
+    area: true,
+    cargo: true,
+    tipoContrato: true,
+    recrutadora: true,
+    dataAbertura: true,
+    nivel: true,
+    funcao: true,
+    motivoContratacao: true,
+    observacoes: true,
+  })
+  .extend({
+    chamado: z.string().optional(),
+    codigoVaga: z.string().optional(),
+    // Progressivo (B5): não bloqueia a criação; o store usa dataAbertura como
+    // fallback quando vazio.
+    dataRecebimento: z.coerce.date().optional(),
+    pcd: z.boolean().default(false),
+  })
+  .refine((v) => Boolean(v.chamado?.trim() || v.codigoVaga?.trim()), {
+    message: 'Informe o nº do chamado e/ou o código da vaga',
+    path: ['chamado'],
+  })
+
+export type VagaCreateInput = z.infer<typeof vagaCreateSchema>
+
+// Edição: os mesmos campos de negócio; o Status muda por ação própria (matriz
+// B1), não pelo form. Todos opcionais (patch parcial).
+export const vagaEditSchema = vagaObjectSchema
+  .pick({
+    chamado: true,
+    codigoVaga: true,
+    gestorSolicitante: true,
+    unidade: true,
+    area: true,
+    cargo: true,
+    tipoContrato: true,
+    recrutadora: true,
+    dataAbertura: true,
+    dataRecebimento: true,
+    nivel: true,
+    funcao: true,
+    motivoContratacao: true,
+    pcd: true,
+    observacoes: true,
+  })
+  .partial()
+
+export type VagaEditInput = z.infer<typeof vagaEditSchema>
