@@ -92,8 +92,14 @@ client-side do TanStack Router em deep-links). Para publicar:
 
 **Opção recomendada — importar o repositório (auto-deploy a cada push):**
 1. Em [vercel.com/new](https://vercel.com/new), importe `DaniloAmaralUX/sesi-seletivo-estrutura`.
-2. **Root Directory = `app`** (o app vive no subdiretório). O Vercel detecta Vite automaticamente.
+2. O `vercel.json` na **raiz** já builda o `app/` e serve como SPA — não é preciso ajustar o Root
+   Directory. (Alternativa equivalente: deixar o `vercel.json` da raiz de lado e setar **Root
+   Directory = `app`** nas configurações do projeto; aí o Vercel usa o `app/vercel.json`.)
 3. Deploy. A cada push na branch, o Vercel refaz o deploy (preview em branches, produção na principal).
+
+> ⚠️ O app vive em `app/` e a **raiz do repo não tem `package.json`**. Sem o `vercel.json` da raiz
+> **e** sem Root Directory = `app`, o Vercel não acha o app e serve **404** — foi o sintoma inicial do
+> primeiro deploy.
 
 **Opção CLI (precisa de login/token):**
 ```bash
