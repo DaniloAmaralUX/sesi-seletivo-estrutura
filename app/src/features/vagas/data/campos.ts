@@ -26,7 +26,7 @@ export const ACAO_LABELS: Record<AcaoVaga, string> = {
 
 // Rótulos pt-BR dos campos da Vaga — fonte única para telas e para a
 // descrição dos eventos de histórico ("Atualizou: Cargo, Nível").
-export const CAMPO_LABELS: Partial<Record<keyof Vaga, string>> = {
+const CAMPO_LABELS: Partial<Record<keyof Vaga, string>> = {
   chamado: 'Nº do chamado',
   codigoVaga: 'Código da vaga',
   dataRecebimento: 'Data de recebimento',

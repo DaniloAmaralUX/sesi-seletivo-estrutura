@@ -28,6 +28,8 @@ CONTEXT.md ──────────────► linguagem ubíqua (font
 |---|---|---|
 | [product/PRD-sistema-rh-gestao-vagas.md](product/PRD-sistema-rh-gestao-vagas.md) | PRD / fonte de verdade: 25 RFs, catálogo de campos, épicos/user stories, e Seção 9 (decisões B1–B8). | `em-revisao` |
 | [product/PRD-review-e-plano-reaproveitamento.md](product/PRD-review-e-plano-reaproveitamento.md) | Revisão multi-persona do PRD + matriz requisitos→módulos + jornadas + plano de reaproveitamento do template (canônico). | revisão |
+| [product/personas.md](product/personas.md) | Personas dos 3 papéis com login (Recrutadora, Gestora de RH, Administrador) + anti-personas fora do escopo. | `proposta` |
+| [product/fluxos-do-usuario.md](product/fluxos-do-usuario.md) | Fluxos ponta-a-ponta F1–F9 (criar vaga, acompanhar, mudar status, importar, indicadores, admin, login) com exceções e estados vazios. | `proposta` |
 
 ## Design — como se parece / se navega
 
@@ -36,6 +38,9 @@ CONTEXT.md ──────────────► linguagem ubíqua (font
 | [design/arquitetura-informacao.md](design/arquitetura-informacao.md) | Arquitetura da Informação: atores, modelo mental (dois eixos), mapa de navegação, rotas, inventário de telas, mapeamento tela→componente shadcn. | `proposta` |
 | [design/design-system.md](design/design-system.md) | Design System: direção visual, design tokens (OKLCH + tokens `--status-*` a criar), catálogo de componentes do baseline, componentes de domínio a construir. | `v0.1` |
 | [design/arquitetura-informacao-apresentacao.pdf](design/arquitetura-informacao-apresentacao.pdf) | Versão apresentação (slides) da IA para stakeholders. | — |
+| [design/ux-experiencia-do-usuario.md](design/ux-experiencia-do-usuario.md) | Diretrizes de UX: princípios de experiência, padrões de interação, feedback/estados, acessibilidade (WCAG 2.2 AA), microcopy, métricas de teste. | `proposta` |
+| [design/checklist-design-system.md](design/checklist-design-system.md) | Checklist do design system: tokens, composição, variantes, estados e acessibilidade — por componente e por auditoria. | ativo |
+| [design/checklist-ux.md](design/checklist-ux.md) | Checklist de UX: definição de pronto por tela (4 estados, hierarquia, prevenção de erro, a11y, LGPD) e por fluxo. | ativo |
 
 ## Engenharia — como se constrói
 
@@ -44,6 +49,7 @@ CONTEXT.md ──────────────► linguagem ubíqua (font
 | [engineering/stack.md](engineering/stack.md) | Referência da stack: cada biblioteca, versão, papel no projeto e link oficial (validado via context7). | referência |
 | [engineering/estudo-shadcn.md](engineering/estudo-shadcn.md) | Guia de reaproveitamento do shadcn/ui (CLI, componentes instalados, regras de uso). | referência |
 | [engineering/arquitetura-de-modulos.md](engineering/arquitetura-de-modulos.md) | Deep modules & seams do domínio SESI: módulos profundos a imitar, oportunidades de deepening e onde a camada de domínio (Vaga, SLA, RBAC) se encaixa. | referência |
+| [engineering/checklist-front-end.md](engineering/checklist-front-end.md) | Checklist de front-end: gate de PR (lint/test/build/knip), arquitetura de módulos, rotas, dados, forms, testes, performance, segurança e processo CE. | ativo |
 
 ## ADRs — decisões duras
 

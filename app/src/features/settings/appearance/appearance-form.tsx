@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { toast } from 'sonner'
 import { fonts } from '@/config/fonts'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
 import { useTheme } from '@/context/theme-provider'
@@ -88,9 +88,7 @@ export function AppearanceForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Tema</FormLabel>
-              <FormDescription>
-                Escolha o tema do sistema.
-              </FormDescription>
+              <FormDescription>Escolha o tema do sistema.</FormDescription>
               <FormMessage />
               <RadioGroup
                 onValueChange={field.onChange}

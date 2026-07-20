@@ -44,9 +44,7 @@ describe('atualizar', () => {
       .getState()
       .atualizar(vaga.id, { cargo: 'Analista Sênior' }, 'Gestora de RH')
 
-    const depois = useVagasStore
-      .getState()
-      .vagas.find((v) => v.id === vaga.id)!
+    const depois = useVagasStore.getState().vagas.find((v) => v.id === vaga.id)!
     expect(depois.cargo).toBe('Analista Sênior')
     expect(depois.atualizadoPor).toBe('Gestora de RH')
     const ultimo = depois.historico?.[depois.historico.length - 1]
@@ -59,9 +57,7 @@ describe('atualizar', () => {
     useVagasStore
       .getState()
       .atualizar(vaga.id, { cargo: vaga.cargo }, 'Recrutadora')
-    const depois = useVagasStore
-      .getState()
-      .vagas.find((v) => v.id === vaga.id)!
+    const depois = useVagasStore.getState().vagas.find((v) => v.id === vaga.id)!
     expect(depois.historico).toHaveLength(1) // só a criação
   })
 })
@@ -73,9 +69,7 @@ describe('mudarStatus', () => {
       .getState()
       .mudarStatus(vaga.id, 'cancelada', 'Gestora de RH', 'Sem orçamento')
 
-    const depois = useVagasStore
-      .getState()
-      .vagas.find((v) => v.id === vaga.id)!
+    const depois = useVagasStore.getState().vagas.find((v) => v.id === vaga.id)!
     expect(depois.status).toBe('cancelada')
     const ultimo = depois.historico?.[depois.historico.length - 1]
     expect(ultimo?.tipo).toBe('mudanca-status')
@@ -86,9 +80,7 @@ describe('mudarStatus', () => {
   it('ignora transição fora da matriz B1 sem sujar o histórico', () => {
     const vaga = useVagasStore.getState().criar(criarMinimo, 'Recrutadora')
     useVagasStore.getState().mudarStatus(vaga.id, 'arquivada', 'Recrutadora')
-    const depois = useVagasStore
-      .getState()
-      .vagas.find((v) => v.id === vaga.id)!
+    const depois = useVagasStore.getState().vagas.find((v) => v.id === vaga.id)!
     expect(depois.status).toBe('aberta') // aberta → arquivada não é permitido
     expect(depois.historico).toHaveLength(1)
   })
@@ -102,9 +94,7 @@ describe('mudarAcao (RF08)', () => {
       .getState()
       .mudarAcao(vaga.id, 'encaminhada-ao-gestor', data, 'Recrutadora')
 
-    const depois = useVagasStore
-      .getState()
-      .vagas.find((v) => v.id === vaga.id)!
+    const depois = useVagasStore.getState().vagas.find((v) => v.id === vaga.id)!
     expect(depois.acaoAtual).toBe('encaminhada-ao-gestor')
     expect(depois.dataAcao).toEqual(data)
     const ultimo = depois.historico?.[depois.historico.length - 1]

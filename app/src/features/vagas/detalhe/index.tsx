@@ -4,6 +4,14 @@ import { ptBR } from 'date-fns/locale'
 import { ArrowLeft, Pencil, RotateCcw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -89,7 +97,7 @@ export function VagaDetalhePage() {
   return <VagaDetalhe vagaId={vagaId} />
 }
 
-export function VagaDetalhe({ vagaId }: { vagaId: string }) {
+function VagaDetalhe({ vagaId }: { vagaId: string }) {
   const vaga = useVaga(vagaId)
 
   return (
@@ -103,14 +111,22 @@ export function VagaDetalhe({ vagaId }: { vagaId: string }) {
       </Header>
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-        <div>
-          <Button variant='ghost' size='sm' asChild>
-            <Link to='/vagas'>
-              <ArrowLeft className='size-4' />
-              Voltar para vagas
-            </Link>
-          </Button>
-        </div>
+        {/* Trilha de navegação (IA §8) */}
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to='/vagas'>Vagas</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>
+                {vaga ? `Chamado ${vaga.chamado}` : 'Vaga não encontrada'}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
         {vaga ? <DetalheConteudo vaga={vaga} /> : <VagaNaoEncontrada />}
       </Main>

@@ -1,14 +1,26 @@
+import { format } from 'date-fns'
 import { Link } from '@tanstack/react-router'
 import { type ColumnDef } from '@tanstack/react-table'
+import { ptBR } from 'date-fns/locale'
 import { DataTableColumnHeader } from '@/components/data-table'
+import { filtroPeriodoFn } from '@/components/data-table/date-range-filter'
 import { acaoOptions } from '../data/data'
 import { type Vaga } from '../data/schema'
 import { slaDaVaga } from '../lib/sla-vaga'
 import { SlaIndicator } from './sla-indicator'
 import { StatusBadge } from './status-badge'
 
+// filterFn compartilhado das facetas (valor da célula ∈ seleção)
+const filtroFaceta = (
+  row: { getValue: (id: string) => unknown },
+  id: string,
+  value: unknown[]
+) => value.includes(row.getValue(id))
+
 // Contrato de colunas da lista (IA v1): Chamado, Cargo, Unidade/Área,
 // Status, Ação atual, SLA, Recrutadora — sem seleção em massa neste loop.
+// Área, Gestor e Data de abertura existem como colunas OCULTAS por padrão:
+// alimentam os filtros (RF03) e podem ser exibidas via "Exibir colunas".
 export const vagasColumns: ColumnDef<Vaga>[] = [
   {
     accessorKey: 'chamado',
@@ -58,6 +70,33 @@ export const vagasColumns: ColumnDef<Vaga>[] = [
         </span>
       </div>
     ),
+    filterFn: filtroFaceta,
+  },
+  {
+    accessorKey: 'area',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Área' />
+    ),
+    meta: { label: 'Área' },
+    filterFn: filtroFaceta,
+  },
+  {
+    accessorKey: 'gestorSolicitante',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Gestor' />
+    ),
+    meta: { label: 'Gestor' },
+    filterFn: filtroFaceta,
+  },
+  {
+    accessorKey: 'dataAbertura',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Abertura' />
+    ),
+    meta: { label: 'Abertura' },
+    cell: ({ row }) =>
+      format(row.original.dataAbertura, 'dd/MM/yyyy', { locale: ptBR }),
+    filterFn: filtroPeriodoFn,
   },
   {
     accessorKey: 'status',
@@ -113,5 +152,14 @@ export const vagasColumns: ColumnDef<Vaga>[] = [
     ),
     meta: { label: 'Recrutadora' },
     cell: ({ row }) => <span>{row.getValue('recrutadora')}</span>,
+    filterFn: filtroFaceta,
   },
 ]
+
+// Visibilidade inicial: colunas de filtro ficam ocultas para manter a lista
+// enxuta (decisão de design — 7 colunas visíveis)
+export const vagasColumnVisibility = {
+  area: false,
+  gestorSolicitante: false,
+  dataAbertura: false,
+}

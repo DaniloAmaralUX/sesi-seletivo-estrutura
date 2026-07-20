@@ -21,7 +21,9 @@ import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-p
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
 import { Route as AuthenticatedVagasIndexRouteImport } from './routes/_authenticated/vagas/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
+import { Route as AuthenticatedRelatoriosIndexRouteImport } from './routes/_authenticated/relatorios/index'
 import { Route as AuthenticatedVagasNovaRouteImport } from './routes/_authenticated/vagas/nova'
+import { Route as AuthenticatedVagasImportarRouteImport } from './routes/_authenticated/vagas/importar'
 import { Route as AuthenticatedVagasVagaIdRouteImport } from './routes/_authenticated/vagas/$vagaId'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
@@ -88,11 +90,23 @@ const AuthenticatedSettingsIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any)
+const AuthenticatedRelatoriosIndexRoute =
+  AuthenticatedRelatoriosIndexRouteImport.update({
+    id: '/relatorios/',
+    path: '/relatorios/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVagasNovaRoute = AuthenticatedVagasNovaRouteImport.update({
   id: '/vagas/nova',
   path: '/vagas/nova',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVagasImportarRoute =
+  AuthenticatedVagasImportarRouteImport.update({
+    id: '/vagas/importar',
+    path: '/vagas/importar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVagasVagaIdRoute =
   AuthenticatedVagasVagaIdRouteImport.update({
     id: '/vagas/$vagaId',
@@ -131,7 +145,9 @@ export interface FileRoutesByFullPath {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/vagas/$vagaId': typeof AuthenticatedVagasVagaIdRouteWithChildren
+  '/vagas/importar': typeof AuthenticatedVagasImportarRoute
   '/vagas/nova': typeof AuthenticatedVagasNovaRoute
+  '/relatorios/': typeof AuthenticatedRelatoriosIndexRoute
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/vagas/': typeof AuthenticatedVagasIndexRoute
   '/vagas/$vagaId/editar': typeof AuthenticatedVagasVagaIdEditarRoute
@@ -148,7 +164,9 @@ export interface FileRoutesByTo {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/vagas/$vagaId': typeof AuthenticatedVagasVagaIdRouteWithChildren
+  '/vagas/importar': typeof AuthenticatedVagasImportarRoute
   '/vagas/nova': typeof AuthenticatedVagasNovaRoute
+  '/relatorios': typeof AuthenticatedRelatoriosIndexRoute
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/vagas': typeof AuthenticatedVagasIndexRoute
   '/vagas/$vagaId/editar': typeof AuthenticatedVagasVagaIdEditarRoute
@@ -168,7 +186,9 @@ export interface FileRoutesById {
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/vagas/$vagaId': typeof AuthenticatedVagasVagaIdRouteWithChildren
+  '/_authenticated/vagas/importar': typeof AuthenticatedVagasImportarRoute
   '/_authenticated/vagas/nova': typeof AuthenticatedVagasNovaRoute
+  '/_authenticated/relatorios/': typeof AuthenticatedRelatoriosIndexRoute
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/vagas/': typeof AuthenticatedVagasIndexRoute
   '/_authenticated/vagas/$vagaId/editar': typeof AuthenticatedVagasVagaIdEditarRoute
@@ -188,7 +208,9 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/appearance'
     | '/vagas/$vagaId'
+    | '/vagas/importar'
     | '/vagas/nova'
+    | '/relatorios/'
     | '/settings/'
     | '/vagas/'
     | '/vagas/$vagaId/editar'
@@ -205,7 +227,9 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/settings/appearance'
     | '/vagas/$vagaId'
+    | '/vagas/importar'
     | '/vagas/nova'
+    | '/relatorios'
     | '/settings'
     | '/vagas'
     | '/vagas/$vagaId/editar'
@@ -224,7 +248,9 @@ export interface FileRouteTypes {
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/vagas/$vagaId'
+    | '/_authenticated/vagas/importar'
     | '/_authenticated/vagas/nova'
+    | '/_authenticated/relatorios/'
     | '/_authenticated/settings/'
     | '/_authenticated/vagas/'
     | '/_authenticated/vagas/$vagaId/editar'
@@ -327,11 +353,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedSettingsRouteRoute
     }
+    '/_authenticated/relatorios/': {
+      id: '/_authenticated/relatorios/'
+      path: '/relatorios'
+      fullPath: '/relatorios/'
+      preLoaderRoute: typeof AuthenticatedRelatoriosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vagas/nova': {
       id: '/_authenticated/vagas/nova'
       path: '/vagas/nova'
       fullPath: '/vagas/nova'
       preLoaderRoute: typeof AuthenticatedVagasNovaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vagas/importar': {
+      id: '/_authenticated/vagas/importar'
+      path: '/vagas/importar'
+      fullPath: '/vagas/importar'
+      preLoaderRoute: typeof AuthenticatedVagasImportarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vagas/$vagaId': {
@@ -400,7 +440,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedVagasVagaIdRoute: typeof AuthenticatedVagasVagaIdRouteWithChildren
+  AuthenticatedVagasImportarRoute: typeof AuthenticatedVagasImportarRoute
   AuthenticatedVagasNovaRoute: typeof AuthenticatedVagasNovaRoute
+  AuthenticatedRelatoriosIndexRoute: typeof AuthenticatedRelatoriosIndexRoute
   AuthenticatedVagasIndexRoute: typeof AuthenticatedVagasIndexRoute
 }
 
@@ -409,7 +451,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedVagasVagaIdRoute: AuthenticatedVagasVagaIdRouteWithChildren,
+  AuthenticatedVagasImportarRoute: AuthenticatedVagasImportarRoute,
   AuthenticatedVagasNovaRoute: AuthenticatedVagasNovaRoute,
+  AuthenticatedRelatoriosIndexRoute: AuthenticatedRelatoriosIndexRoute,
   AuthenticatedVagasIndexRoute: AuthenticatedVagasIndexRoute,
 }
 

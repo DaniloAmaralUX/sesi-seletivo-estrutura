@@ -1,5 +1,7 @@
 import {
+  BarChart3,
   Briefcase,
+  FileUp,
   LayoutDashboard,
   Palette,
   Settings,
@@ -7,6 +9,7 @@ import {
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
+// Navegação do produto (IA §5): Operação · Indicadores · Sistema
 export const sidebarData: SidebarData = {
   user: {
     name: 'Recrutador SESI',
@@ -15,7 +18,7 @@ export const sidebarData: SidebarData = {
   },
   navGroups: [
     {
-      title: 'Geral',
+      title: 'Operação',
       items: [
         {
           title: 'Vagas',
@@ -23,9 +26,24 @@ export const sidebarData: SidebarData = {
           icon: Briefcase,
         },
         {
+          title: 'Importar planilha',
+          url: '/vagas/importar',
+          icon: FileUp,
+        },
+      ],
+    },
+    {
+      title: 'Indicadores',
+      items: [
+        {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
+        },
+        {
+          title: 'Relatórios',
+          url: '/relatorios',
+          icon: BarChart3,
         },
       ],
     },

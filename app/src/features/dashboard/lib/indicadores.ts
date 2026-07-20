@@ -13,11 +13,11 @@ import { slaSeverity } from '@/features/vagas/lib/sla'
 // Status "ativos": a vaga ainda consome SLA / está no pipeline.
 const STATUS_ATIVOS: StatusVaga[] = ['aberta', 'suspensa', 'congelada']
 
-export function ehAtiva(vaga: Vaga): boolean {
+function ehAtiva(vaga: Vaga): boolean {
   return STATUS_ATIVOS.includes(vaga.status)
 }
 
-export function vagasAtivas(vagas: Vaga[]): Vaga[] {
+function vagasAtivas(vagas: Vaga[]): Vaga[] {
   return vagas.filter(ehAtiva)
 }
 

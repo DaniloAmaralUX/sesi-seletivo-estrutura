@@ -28,7 +28,7 @@ type VagasState = {
     motivo?: string
   ) => void
   mudarAcao: (id: string, acao: AcaoVaga, dataAcao: Date, por: string) => void
-  importar: (novas: Vaga[], por: string) => void
+  importar: (novas: Array<Omit<Vaga, 'id'>>, por: string) => Vaga[]
 }
 
 function proximoId(vagas: Vaga[]): string {
@@ -170,25 +170,32 @@ export const useVagasStore = create<VagasState>()((set, get) => ({
       }),
     })),
 
-  importar: (novas, por) =>
-    set((state) => ({
-      vagas: [
-        ...novas.map((vaga) => ({
-          ...vaga,
+  importar: (novas, por) => {
+    const criadas: Vaga[] = []
+    set((state) => {
+      let vagas = state.vagas
+      for (const nova of novas) {
+        const vaga: Vaga = {
+          ...nova,
+          id: proximoId(vagas),
           criadoEm: new Date(),
           criadoPor: por,
           historico: [
-            ...(vaga.historico ?? []),
+            ...(nova.historico ?? []),
             evento(
               'importacao',
               por,
-              `Importada de ${vaga.fonteDosDados ?? 'planilha'}`
+              `Importada de ${nova.fonteDosDados ?? 'planilha'}`
             ),
           ],
-        })),
-        ...state.vagas,
-      ],
-    })),
+        }
+        criadas.push(vaga)
+        vagas = [vaga, ...vagas]
+      }
+      return { vagas }
+    })
+    return criadas
+  },
 }))
 
 // Selectors/hooks — telas leem daqui, nunca do array estático.

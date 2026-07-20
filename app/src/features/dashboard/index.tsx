@@ -1,14 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { AlertTriangle, Briefcase, CircleCheck, Timer } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Bar, BarChart, Cell, XAxis, YAxis } from 'recharts'
 import { cn } from '@/lib/utils'
 import {
   Card,
@@ -17,6 +9,19 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -52,6 +57,11 @@ const statusFill: Record<StatusVaga, string> = {
   finalizada: 'var(--color-status-finalizada)',
   arquivada: 'var(--color-status-arquivada)',
 }
+
+// Config do wrapper Chart (shadcn): série única "total"
+const chartConfig = {
+  total: { label: 'Vagas', color: 'var(--primary)' },
+} satisfies ChartConfig
 
 const MAX_ATENCAO = 8
 
@@ -124,29 +134,24 @@ export function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className='ps-2'>
-              <ResponsiveContainer width='100%' height={300}>
-                <BarChart data={porStatus}>
+              <ChartContainer config={chartConfig} className='h-75 w-full'>
+                <BarChart accessibilityLayer data={porStatus}>
                   <XAxis
                     dataKey='label'
-                    stroke='currentColor'
-                    className='text-muted-foreground'
-                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    fontSize={12}
                     interval={0}
                   />
                   <YAxis
                     allowDecimals={false}
-                    stroke='currentColor'
-                    className='text-muted-foreground'
-                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    fontSize={12}
                     width={28}
                   />
-                  <Tooltip
-                    cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
-                    content={<ChartTooltip unit='vaga(s)' />}
+                  <ChartTooltip
+                    content={<ChartTooltipContent labelKey='label' />}
                   />
                   <Bar dataKey='total' radius={[4, 4, 0, 0]}>
                     {porStatus.map((item) => (
@@ -154,7 +159,7 @@ export function Dashboard() {
                     ))}
                   </Bar>
                 </BarChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </CardContent>
           </Card>
 
@@ -167,43 +172,39 @@ export function Dashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className='ps-2'>
-              <ResponsiveContainer width='100%' height={340}>
+              <ChartContainer config={chartConfig} className='h-85 w-full'>
                 <BarChart
                   layout='vertical'
+                  accessibilityLayer
                   data={porAcao}
                   margin={{ left: 8, right: 16 }}
                 >
                   <XAxis
                     type='number'
                     allowDecimals={false}
-                    stroke='currentColor'
-                    className='text-muted-foreground'
-                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    fontSize={12}
                   />
                   <YAxis
                     type='category'
                     dataKey='label'
-                    stroke='currentColor'
-                    className='text-muted-foreground'
-                    fontSize={11}
                     tickLine={false}
                     axisLine={false}
+                    fontSize={11}
                     width={150}
                     interval={0}
                   />
-                  <Tooltip
-                    cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
-                    content={<ChartTooltip unit='vaga(s) ativas' />}
+                  <ChartTooltip
+                    content={<ChartTooltipContent labelKey='label' />}
                   />
                   <Bar
                     dataKey='total'
-                    fill='var(--primary)'
+                    fill='var(--color-total)'
                     radius={[0, 4, 4, 0]}
                   />
                 </BarChart>
-              </ResponsiveContainer>
+              </ChartContainer>
             </CardContent>
           </Card>
 
@@ -236,13 +237,17 @@ export function Dashboard() {
             </CardHeader>
             <CardContent>
               {atencao.length === 0 ? (
-                <div className='flex flex-col items-center gap-2 py-8 text-center'>
-                  <CircleCheck className='size-8 text-sla-ok' />
-                  <p className='text-sm font-medium'>Tudo em dia</p>
-                  <p className='text-sm text-muted-foreground'>
-                    Nenhuma vaga ativa precisa de atenção no momento.
-                  </p>
-                </div>
+                <Empty className='py-8'>
+                  <EmptyHeader>
+                    <EmptyMedia variant='icon'>
+                      <CircleCheck className='text-sla-ok' />
+                    </EmptyMedia>
+                    <EmptyTitle>Tudo em dia</EmptyTitle>
+                    <EmptyDescription>
+                      Nenhuma vaga ativa precisa de atenção no momento.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
               ) : (
                 <ul className='divide-y'>
                   {atencao.slice(0, MAX_ATENCAO).map(({ vaga, sla: dias }) => (
@@ -342,24 +347,5 @@ function UnidadeList({
         </li>
       ))}
     </ul>
-  )
-}
-
-type ChartTooltipProps = {
-  active?: boolean
-  payload?: Array<{ value: number; payload: { label: string } }>
-  unit: string
-}
-
-function ChartTooltip({ active, payload, unit }: ChartTooltipProps) {
-  if (!active || !payload?.length) return null
-  const item = payload[0]
-  return (
-    <div className='rounded-md border bg-background px-3 py-2 text-sm shadow-md'>
-      <p className='font-medium'>{item.payload.label}</p>
-      <p className='text-muted-foreground tabular-nums'>
-        {item.value} {unit}
-      </p>
-    </div>
   )
 }

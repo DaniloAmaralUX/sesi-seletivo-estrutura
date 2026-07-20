@@ -1,5 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { useForm, type FieldValues, type Path, type Resolver } from 'react-hook-form'
+import {
+  useForm,
+  type FieldValues,
+  type Path,
+  type Resolver,
+} from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Pencil } from 'lucide-react'
 import { toast } from 'sonner'
@@ -159,7 +164,9 @@ export function EditarGestorJuridico({ vaga }: { vaga: Vaga }) {
       titulo='Gestor & Jurídico'
       descricao='Datas de encaminhamento e retorno que alimentam as medições de tempo.'
       resolver={
-        zodResolver(gestorJuridicoEditSchema) as Resolver<GestorJuridicoEditInput>
+        zodResolver(
+          gestorJuridicoEditSchema
+        ) as Resolver<GestorJuridicoEditInput>
       }
       valoresIniciais={{
         dataEncaminhamentoGestor: vaga.dataEncaminhamentoGestor,
@@ -224,7 +231,9 @@ export function EditarCronograma({ vaga }: { vaga: Vaga }) {
       vaga={vaga}
       titulo='Cronograma seletivo'
       descricao='Datas planejadas ou realizadas de cada etapa do processo (RF13).'
-      resolver={zodResolver(cronogramaEditSchema) as Resolver<CronogramaEditInput>}
+      resolver={
+        zodResolver(cronogramaEditSchema) as Resolver<CronogramaEditInput>
+      }
       valoresIniciais={{
         inscricoesInicio: vaga.inscricoesInicio,
         inscricoesFim: vaga.inscricoesFim,
@@ -293,7 +302,9 @@ export function EditarResultado({
       vaga={vaga}
       titulo='Resultado & Candidato'
       descricao='Registro do desfecho do processo seletivo (RF14/RF15).'
-      resolver={zodResolver(resultadoEditSchema) as Resolver<ResultadoEditInput>}
+      resolver={
+        zodResolver(resultadoEditSchema) as Resolver<ResultadoEditInput>
+      }
       valoresIniciais={{
         divulgacaoResultado: vaga.divulgacaoResultado,
         qtdCandidatosAplicados: vaga.qtdCandidatosAplicados,

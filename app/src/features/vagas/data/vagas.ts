@@ -198,7 +198,8 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
     idxAcao >= 9
       ? somaDias(cursor, faker.number.int({ min: 5, max: 20 }))
       : undefined
-  const dataAdmissao = terminal && previsaoAdmissao ? previsaoAdmissao : undefined
+  const dataAdmissao =
+    terminal && previsaoAdmissao ? previsaoAdmissao : undefined
   const dataAcao = cursor
 
   const encerrada = terminal || status === 'cancelada'

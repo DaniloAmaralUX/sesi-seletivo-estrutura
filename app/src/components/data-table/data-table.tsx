@@ -41,6 +41,9 @@ type DataTableToolbarConfig = {
       icon?: React.ComponentType<{ className?: string }>
     }>
   }>
+  // Filtros de período (de/até) sobre colunas de data — a coluna precisa
+  // registrar filtroPeriodoFn (date-range-filter.tsx)
+  dateRangeFilters?: Array<{ columnId: string; title: string }>
 }
 
 type DataTableProps<TData> = {
@@ -55,7 +58,14 @@ type DataTableProps<TData> = {
   bulkActions?:
     | React.ReactNode
     | ((table: TanstackTable<TData>) => React.ReactNode)
-  emptyMessage?: string
+  // Ações extras da toolbar (ex.: Exportar CSV), à direita das ViewOptions.
+  // Render prop para receber a instância da tabela (linhas filtradas etc.)
+  toolbarActions?:
+    | React.ReactNode
+    | ((table: TanstackTable<TData>) => React.ReactNode)
+  emptyMessage?: React.ReactNode
+  // Colunas ocultas por padrão (ex.: colunas que só alimentam filtros)
+  initialColumnVisibility?: VisibilityState
 }
 
 /**
@@ -71,12 +81,16 @@ export function DataTable<TData>({
   globalFilterFn,
   onRowClick,
   bulkActions,
+  toolbarActions,
   emptyMessage = 'Nenhum resultado.',
+  initialColumnVisibility = {},
 }: DataTableProps<TData>) {
   // Estados locais de UI (não sincronizados com a URL)
   const [rowSelection, setRowSelection] = useState({})
   const [sorting, setSorting] = useState<SortingState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    initialColumnVisibility
+  )
 
   // Estados sincronizados com a URL (config declarativa do consumidor)
   const {
@@ -143,6 +157,12 @@ export function DataTable<TData>({
           table={table}
           searchPlaceholder={toolbar.searchPlaceholder}
           filters={toolbar.filters}
+          dateRangeFilters={toolbar.dateRangeFilters}
+          actions={
+            typeof toolbarActions === 'function'
+              ? toolbarActions(table)
+              : toolbarActions
+          }
         />
       )}
       <div className='overflow-hidden rounded-md border'>

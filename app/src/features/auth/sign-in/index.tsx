@@ -30,8 +30,8 @@ export function SignIn() {
         </CardContent>
         <CardFooter>
           <p className='px-8 text-center text-sm text-muted-foreground'>
-            Acesso restrito ao time de RH do SESI/PE. Em caso de dúvida,
-            procure a administração do sistema.
+            Acesso restrito ao time de RH do SESI/PE. Em caso de dúvida, procure
+            a administração do sistema.
           </p>
         </CardFooter>
       </Card>

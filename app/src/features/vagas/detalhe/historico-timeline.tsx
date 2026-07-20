@@ -9,6 +9,13 @@ import {
   RefreshCw,
   type LucideIcon,
 } from 'lucide-react'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { type EventoHistorico } from '../data/schema'
 
 const ICONE_POR_TIPO: Record<EventoHistorico['tipo'], LucideIcon> = {
@@ -21,20 +28,20 @@ const ICONE_POR_TIPO: Record<EventoHistorico['tipo'], LucideIcon> = {
 
 // Trilha de alterações da Vaga (RF16/RF17): quem fez o quê e quando, do mais
 // recente para o mais antigo. Somente leitura — a trilha é gravada pelo store.
-export function HistoricoTimeline({
-  eventos,
-}: {
-  eventos: EventoHistorico[]
-}) {
+export function HistoricoTimeline({ eventos }: { eventos: EventoHistorico[] }) {
   if (eventos.length === 0) {
     return (
-      <div className='flex flex-col items-center gap-3 py-12 text-center'>
-        <History className='size-8 text-muted-foreground' />
-        <p className='font-medium'>Nenhum registro por enquanto</p>
-        <p className='max-w-md text-sm text-muted-foreground'>
-          As alterações feitas nesta vaga aparecerão aqui automaticamente.
-        </p>
-      </div>
+      <Empty className='py-12'>
+        <EmptyHeader>
+          <EmptyMedia variant='icon'>
+            <History />
+          </EmptyMedia>
+          <EmptyTitle>Nenhum registro por enquanto</EmptyTitle>
+          <EmptyDescription>
+            As alterações feitas nesta vaga aparecerão aqui automaticamente.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 

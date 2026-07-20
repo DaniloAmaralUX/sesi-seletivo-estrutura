@@ -36,7 +36,7 @@ export type Papel = (typeof PAPEIS)[number]
 
 // Evento do histórico da Vaga (RF16/RF17): quem fez o quê e quando. A trilha é
 // gravada pela porta de persistência — nunca editada pela UI.
-export const TIPOS_EVENTO = [
+const TIPOS_EVENTO = [
   'criacao',
   'edicao',
   'mudanca-status',
@@ -55,7 +55,7 @@ export type EventoHistorico = z.infer<typeof eventoHistoricoSchema>
 
 // Objeto base — a fonte única de campos. O `vagaSchema` (com refine) e os
 // schemas de criar/editar derivam daqui via pick/omit.
-export const vagaObjectSchema = z.object({
+const vagaObjectSchema = z.object({
   id: z.string(),
   // Nº do chamado — identificador de exibição da Vaga
   chamado: z.string(),
