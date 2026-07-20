@@ -92,6 +92,9 @@ O trabalho flui por **brainstorm → plan → work → simplify → review → c
 - **Compõe no fim.** Ao resolver algo não-óbvio, `/ce-compound` documenta o aprendizado em
   [`docs/solutions/`](docs/solutions/) — é o que faz o próximo loop começar mais esperto.
 - **Isolamento.** Trabalho não-trivial em branch/worktree (`/ce-worktree`).
+- **Painel atualizado.** Ao fim de cada loop, atualize [`painel/dados.js`](painel/dados.js) (retomada,
+  fases, decisões, artefatos, atividade e `atualizadoEm`) — é a fonte do Painel de Controle do projeto
+  ([`painel/index.html`](painel/index.html)); o HTML não se edita.
 - **`CONCEPTS.md` = `CONTEXT.md`.** Este projeto **não** cria um `CONCEPTS.md` separado; o mapa de conceitos
   canônico é o [`CONTEXT.md`](CONTEXT.md). `ce-compound`/`ce-compound-refresh` devem atualizar o `CONTEXT.md`
   quando surgir vocabulário durável de domínio.
