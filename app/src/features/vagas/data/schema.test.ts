@@ -26,7 +26,6 @@ const vagaValida: Vaga = {
   status: 'aberta',
   acaoAtual: 'solicitacao-recebida',
   dataAcao: new Date('2026-01-06'),
-  slaDiasUteis: 3,
 }
 
 describe('vagaSchema', () => {
@@ -119,6 +118,23 @@ describe('mock de vagas', () => {
 
   it('tem pelo menos 50 itens', () => {
     expect(vagas.length).toBeGreaterThanOrEqual(50)
+  })
+
+  it('toda vaga tem histórico com evento de criação/importação (RF16)', () => {
+    for (const vaga of vagas) {
+      expect(vaga.historico?.length).toBeGreaterThanOrEqual(1)
+      expect(['criacao', 'importacao']).toContain(vaga.historico?.[0].tipo)
+    }
+  })
+
+  it('vagas avançadas têm cronograma preenchido (RF13)', () => {
+    const avancadas = vagas.filter((v) => v.acaoAtual === 'admissao')
+    expect(avancadas.length).toBeGreaterThan(0)
+    for (const vaga of avancadas) {
+      expect(vaga.inscricoesInicio).toBeInstanceOf(Date)
+      expect(vaga.dataProva).toBeInstanceOf(Date)
+      expect(vaga.dataEntrevistaRh).toBeInstanceOf(Date)
+    }
   })
 })
 

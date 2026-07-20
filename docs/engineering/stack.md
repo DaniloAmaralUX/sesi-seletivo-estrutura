@@ -77,7 +77,6 @@ tabelas, diálogos) vem do template; o domínio SESI (Vaga, eixos, SLA) ainda se
 | [date-fns](https://date-fns.org) | 4.1 | Datas — base do cálculo de **dias úteis** do motor de SLA (ADR 0002). |
 | [axios](https://axios-http.com) | 1.15 | Cliente HTTP (dependência presente; **nenhuma instância criada ainda** — o contrato de erro vive em `src/lib/handle-server-error.ts`). |
 | [@faker-js/faker](https://fakerjs.dev) | 10 (dev) | Gera os dados mock atuais (`features/*/data/*.ts`). Substituível pela camada real. |
-| [Clerk](https://clerk.com) | 6.4 (opcional) | Auth gerenciada — integração opcional, isolada em `src/routes/clerk/`. |
 
 ## Ferramentas de qualidade
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,16 +18,22 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { STATUS_LABELS } from '../data/campos'
 import { statusOptions } from '../data/data'
 import { type StatusVaga, type Vaga } from '../data/schema'
 import { transicoesPermitidas } from '../data/transicoes'
 import { useVagasStore } from '../data/vagas-store'
+import { labelDoPapel, usePapel } from '../lib/papel'
 
 // Ação de mudar o Status da Vaga, restrita às transições da matriz B1. Cancelar
-// exige motivo (invariante do schema — CONTEXT.md).
+// exige motivo (invariante do schema — CONTEXT.md); Arquivar pede confirmação
+// por ser fim de linha (sem transição de saída na matriz).
 export function MudarStatus({ vaga }: { vaga: Vaga }) {
   const mudarStatus = useVagasStore((s) => s.mudarStatus)
+  const papel = usePapel()
   const [cancelando, setCancelando] = useState(false)
+  const [arquivando, setArquivando] = useState(false)
   const [motivo, setMotivo] = useState('')
 
   const destinos = transicoesPermitidas(vaga.status)
@@ -36,18 +43,27 @@ export function MudarStatus({ vaga }: { vaga: Vaga }) {
     .map((valor) => statusOptions.find((o) => o.value === valor))
     .filter((o): o is (typeof statusOptions)[number] => Boolean(o))
 
+  function aplicar(destino: StatusVaga, motivoCancelamento?: string) {
+    mudarStatus(vaga.id, destino, labelDoPapel(papel), motivoCancelamento)
+    toast.success(`Status alterado para ${STATUS_LABELS[destino]}`)
+  }
+
   function selecionar(destino: StatusVaga) {
     if (destino === 'cancelada') {
       setMotivo('')
       setCancelando(true)
       return
     }
-    mudarStatus(vaga.id, destino)
+    if (destino === 'arquivada') {
+      setArquivando(true)
+      return
+    }
+    aplicar(destino)
   }
 
   function confirmarCancelamento() {
     if (!motivo.trim()) return
-    mudarStatus(vaga.id, 'cancelada', motivo.trim())
+    aplicar('cancelada', motivo.trim())
     setCancelando(false)
   }
 
@@ -72,6 +88,19 @@ export function MudarStatus({ vaga }: { vaga: Vaga }) {
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <ConfirmDialog
+        open={arquivando}
+        onOpenChange={setArquivando}
+        title='Arquivar vaga'
+        desc={`A vaga ${vaga.chamado} — ${vaga.cargo} será arquivada. O histórico é preservado, mas não há transição de volta.`}
+        cancelBtnText='Voltar'
+        confirmText='Arquivar'
+        handleConfirm={() => {
+          aplicar('arquivada')
+          setArquivando(false)
+        }}
+      />
 
       <Dialog open={cancelando} onOpenChange={setCancelando}>
         <DialogContent>

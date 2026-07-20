@@ -60,8 +60,9 @@ describe('diasUteis (motor de dias úteis)', () => {
   })
 })
 
-describe('calcularSlaDiasUteis (ponto de congelamento)', () => {
+describe('calcularSlaDiasUteis (fim da contagem — RF10)', () => {
   const feriados = feriadosDaUnidade('SESI Recife', 2026)
+  const hoje = d('2026-07-24') // sexta
 
   it('congela na Divulgação do resultado quando presente', () => {
     const sla = calcularSlaDiasUteis(
@@ -70,7 +71,8 @@ describe('calcularSlaDiasUteis (ponto de congelamento)', () => {
         dataAcao: d('2026-07-31'),
         divulgacaoResultado: d('2026-07-17'),
       },
-      feriados
+      feriados,
+      { pausada: false, hoje }
     )
     // abertura seg 13 → divulgação sex 17 = 4 dias úteis (ignora dataAcao posterior)
     expect(sla).toBe(4)
@@ -83,15 +85,26 @@ describe('calcularSlaDiasUteis (ponto de congelamento)', () => {
         dataAcao: d('2026-07-31'),
         dataEncerramento: d('2026-07-15'),
       },
-      feriados
+      feriados,
+      { pausada: false, hoje }
     )
     expect(sla).toBe(2) // seg13 → qua15
   })
 
-  it('sem divulgação nem encerramento, usa a última ação (pausa aproximada)', () => {
+  it('vaga correndo (não pausada) conta até HOJE, não até a última ação', () => {
     const sla = calcularSlaDiasUteis(
       { dataAbertura: d('2026-07-13'), dataAcao: d('2026-07-16') },
-      feriados
+      feriados,
+      { pausada: false, hoje }
+    )
+    expect(sla).toBe(9) // seg13 → sex24: 2 semanas úteis menos o dia inicial
+  })
+
+  it('vaga pausada (Suspensa/Congelada) congela na última ação', () => {
+    const sla = calcularSlaDiasUteis(
+      { dataAbertura: d('2026-07-13'), dataAcao: d('2026-07-16') },
+      feriados,
+      { pausada: true, hoje }
     )
     expect(sla).toBe(3) // seg13 → qui16
   })

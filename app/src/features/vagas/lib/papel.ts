@@ -12,3 +12,15 @@ export function usePapel(): Papel {
 export function podeVerDadosSensiveis(papel: Papel): boolean {
   return papel === 'admin'
 }
+
+// Rótulo pt-BR do papel — usado como "quem" nos eventos de histórico (RF17),
+// já que o protótipo não tem usuários reais (B3).
+const PAPEL_LABELS: Record<Papel, string> = {
+  recrutadora: 'Recrutadora',
+  'gestora-rh': 'Gestora de RH',
+  admin: 'Administrador',
+}
+
+export function labelDoPapel(papel: Papel): string {
+  return PAPEL_LABELS[papel]
+}

@@ -40,8 +40,9 @@ jobs:
       - name: Lint the code
         run: pnpm lint
 
-      # - name: Analyze unused files and dependencies
-      #   run: pnpm knip
+      # Reativado após a limpeza de código morto (base zerada no knip)
+      - name: Analyze unused files and dependencies
+        run: pnpm knip
 
       - name: Run Prettier check
         run: pnpm format:check

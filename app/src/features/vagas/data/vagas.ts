@@ -1,7 +1,12 @@
 import { fakerPT_BR as faker } from '@faker-js/faker'
-import { feriadosDaUnidadeNoIntervalo } from '../lib/feriados'
-import { calcularSlaDiasUteis } from '../lib/sla'
-import { ACOES_VAGA, vagaSchema, type StatusVaga, type Vaga } from './schema'
+import { STATUS_LABELS } from './campos'
+import {
+  ACOES_VAGA,
+  vagaSchema,
+  type EventoHistorico,
+  type StatusVaga,
+  type Vaga,
+} from './schema'
 
 // Seed fixa p/ dados determinísticos entre execuções
 faker.seed(2026)
@@ -181,16 +186,20 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
       : undefined
   const aberturaChamadoJuridico = idxAcao >= 2 ? avanca(0, 2) : undefined
   const recebimentoParecerJuridico = idxAcao >= 3 ? avanca(2, 10) : undefined
-  if (idxAcao >= 3) avanca(5, 12) // período de inscrições
-  if (idxAcao >= 4) avanca(3, 7) // prova
-  if (idxAcao >= 5) avanca(2, 5) // entrevista RH
-  if (idxAcao >= 6) avanca(2, 5) // entrevista gestor
-  if (idxAcao >= 7) avanca(2, 6) // habilitação
+  // Cronograma seletivo (RF13) — datas das etapas já percorridas
+  const inscricoesInicio = idxAcao >= 3 ? avanca(1, 3) : undefined
+  const inscricoesFim = idxAcao >= 3 ? avanca(5, 12) : undefined
+  const dataProva = idxAcao >= 4 ? avanca(3, 7) : undefined
+  const dataEntrevistaRh = idxAcao >= 5 ? avanca(2, 5) : undefined
+  const dataEntrevistaGestor = idxAcao >= 6 ? avanca(2, 5) : undefined
+  const dataHabilitacao = idxAcao >= 7 ? avanca(2, 6) : undefined
   const divulgacaoResultado = idxAcao >= 8 ? avanca(1, 4) : undefined
   const previsaoAdmissao =
     idxAcao >= 9
       ? somaDias(cursor, faker.number.int({ min: 5, max: 20 }))
       : undefined
+  const dataAdmissao =
+    terminal && previsaoAdmissao ? previsaoAdmissao : undefined
   const dataAcao = cursor
 
   const encerrada = terminal || status === 'cancelada'
@@ -249,14 +258,38 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
         ? faker.helpers.arrayElement(OBSERVACOES_CONGELADA)
         : undefined
 
-  // SLA em dias úteis calculado pelo motor real (ADR 0002), com os feriados da
-  // Unidade — substitui o valor aleatório antigo. Ponto de congelamento:
-  // divulgação → encerramento → última ação.
-  const congelamento = divulgacaoResultado ?? dataEncerramento ?? dataAcao
-  const slaDiasUteis = calcularSlaDiasUteis(
-    { dataAbertura, dataAcao, divulgacaoResultado, dataEncerramento },
-    feriadosDaUnidadeNoIntervalo(unidade, dataAbertura, congelamento)
-  )
+  // SLA não é gerado aqui: é derivado em runtime por lib/sla-vaga.ts (RF10).
+
+  const recrutadora = faker.helpers.arrayElement(RECRUTADORAS)
+
+  // Auditoria + histórico mínimo coerente (RF16/RF17): criação + as mudanças
+  // de status que explicam a situação atual (Arquivada passa por Finalizada,
+  // respeitando a matriz B1)
+  const historico: EventoHistorico[] = [
+    {
+      em: dataAbertura,
+      por: importada ? 'Importação de planilha' : recrutadora,
+      tipo: importada ? 'importacao' : 'criacao',
+      descricao: importada
+        ? 'Importada de CONTROLE_DE_VAGAS_2025.xlsx'
+        : 'Vaga cadastrada no sistema',
+    },
+  ]
+  const caminhoStatus: StatusVaga[] =
+    status === 'arquivada' ? ['finalizada', 'arquivada'] : [status]
+  let statusAnterior: StatusVaga = 'aberta'
+  for (const destino of caminhoStatus) {
+    if (destino === 'aberta') break
+    historico.push({
+      em: dataEncerramento ?? dataAcao,
+      por: recrutadora,
+      tipo: 'mudanca-status',
+      descricao:
+        `Status: ${STATUS_LABELS[statusAnterior]} → ${STATUS_LABELS[destino]}` +
+        (destino === 'cancelada' ? ' — motivo registrado' : ''),
+    })
+    statusAnterior = destino
+  }
 
   return {
     id: `VAGA-${String(indice + 1).padStart(4, '0')}`,
@@ -278,20 +311,26 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
     nivel,
     funcao,
     pcd: faker.datatype.boolean({ probability: 0.1 }),
-    recrutadora: faker.helpers.arrayElement(RECRUTADORAS),
+    recrutadora,
     dataAbertura,
     status,
     acaoAtual,
     dataAcao,
     observacoes,
-    slaDiasUteis,
     dataEncaminhamentoGestor,
     dataRetornoGestor,
     chamadoJuridico,
     aberturaChamadoJuridico,
     recebimentoParecerJuridico,
+    inscricoesInicio,
+    inscricoesFim,
+    dataProva,
+    dataEntrevistaRh,
+    dataEntrevistaGestor,
+    dataHabilitacao,
     divulgacaoResultado,
     previsaoAdmissao,
+    dataAdmissao,
     candidatoSelecionado,
     genero,
     candidatoInterno,
@@ -306,6 +345,9 @@ function gerarVaga(indice: number, status: StatusVaga, origem?: Vaga): Vaga {
       status === 'cancelada'
         ? faker.helpers.arrayElement(MOTIVOS_CANCELAMENTO)
         : undefined,
+    criadoEm: dataAbertura,
+    criadoPor: importada ? 'Importação de planilha' : recrutadora,
+    historico,
   }
 }
 

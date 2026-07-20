@@ -4,9 +4,9 @@ import { type Locator, userEvent } from 'vitest/browser'
 import { UserAuthForm } from './user-auth-form'
 
 const FORM_MESSAGES = {
-  emailEmpty: 'Please enter your email.',
-  passwordEmpty: 'Please enter your password.',
-  passwordShort: 'Password must be at least 7 characters long.',
+  emailEmpty: 'Informe seu e-mail.',
+  passwordEmpty: 'Informe sua senha.',
+  passwordShort: 'A senha deve ter pelo menos 7 caracteres.',
 } as const
 
 const navigate = vi.fn()
@@ -60,10 +60,10 @@ describe('UserAuthForm', () => {
     beforeEach(async () => {
       vi.clearAllMocks()
       screen = await render(<UserAuthForm />)
-      emailInput = screen.getByRole('textbox', { name: /^Email$/i })
-      passwordInput = screen.getByLabelText(/^Password$/i)
-      signInButton = screen.getByRole('button', { name: /^Sign in$/i })
-      forgotPasswordLink = screen.getByText(/^Forgot password\?$/i)
+      emailInput = screen.getByRole('textbox', { name: /^E-mail$/i })
+      passwordInput = screen.getByLabelText(/^Senha$/i)
+      signInButton = screen.getByRole('button', { name: /^Entrar$/i })
+      forgotPasswordLink = screen.getByText(/^Esqueceu a senha\?$/i)
     })
 
     it('renders fields, submit button, and forgot password link', async () => {
@@ -115,10 +115,10 @@ describe('UserAuthForm', () => {
       <UserAuthForm redirectTo='/settings' />
     )
 
-    await userEvent.fill(getByRole('textbox', { name: /Email/i }), 'a@b.com')
-    await userEvent.fill(getByLabelText('Password'), '1234567')
+    await userEvent.fill(getByRole('textbox', { name: /E-mail/i }), 'a@b.com')
+    await userEvent.fill(getByLabelText('Senha'), '1234567')
 
-    await userEvent.click(getByRole('button', { name: /Sign in/i }))
+    await userEvent.click(getByRole('button', { name: /Entrar/i }))
 
     await vi.waitFor(() => expect(setUserMock).toHaveBeenCalledOnce())
     expect(setAccessTokenMock).toHaveBeenCalledOnce()

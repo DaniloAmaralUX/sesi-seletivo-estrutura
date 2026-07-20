@@ -36,16 +36,27 @@ type DatasSla = {
   dataEncerramento?: Date
 }
 
-// SLA decorrido em dias úteis, da abertura ao ponto de CONGELAMENTO:
-// Divulgação do resultado (ADR: congela lá) → senão encerramento → senão a
-// última ação registrada (dataAcao). Este ponto também modela a PAUSA em
-// Suspensa/Congelada (o dataAcao não avança enquanto a vaga está parada), já
-// que o protótipo ainda não guarda o histórico de suspensões.
+// Fim da contagem do SLA (RF10): Divulgação do resultado (ADR 0002: congela
+// lá) → senão encerramento → senão HOJE, se a vaga segue correndo. `pausada`
+// (Suspensa/Congelada) congela na última ação registrada — aproximação
+// enquanto o protótipo não guarda o histórico de suspensões.
+export function fimContagemSla(
+  datas: DatasSla,
+  opts: { pausada: boolean; hoje: Date }
+): Date {
+  return (
+    datas.divulgacaoResultado ??
+    datas.dataEncerramento ??
+    (opts.pausada ? datas.dataAcao : opts.hoje)
+  )
+}
+
+// SLA decorrido em dias úteis. DERIVADO a cada leitura — nunca persistido —
+// para uma vaga aberta refletir o tempo real até hoje (RF10).
 export function calcularSlaDiasUteis(
   datas: DatasSla,
-  feriados: Date[]
+  feriados: Date[],
+  opts: { pausada: boolean; hoje: Date }
 ): number {
-  const congelamento =
-    datas.divulgacaoResultado ?? datas.dataEncerramento ?? datas.dataAcao
-  return diasUteis(datas.dataAbertura, congelamento, feriados)
+  return diasUteis(datas.dataAbertura, fimContagemSla(datas, opts), feriados)
 }
