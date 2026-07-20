@@ -1,11 +1,17 @@
 import { differenceInCalendarDays, format } from 'date-fns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ptBR } from 'date-fns/locale'
-import { ArrowLeft, History, Pencil, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Pencil, RotateCcw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -19,9 +25,18 @@ import { StatusBadge } from '../components/status-badge'
 import { acaoOptions } from '../data/data'
 import { type Vaga } from '../data/schema'
 import { useVaga } from '../data/vagas-store'
+import { podeVerDadosSensiveis, usePapel } from '../lib/papel'
+import { slaDaVaga, tempoDoGestorDiasUteis } from '../lib/sla-vaga'
 import { AcaoStepper } from './acao-stepper'
 import { CampoLinha } from './campo-linha'
 import { CampoSensivel } from './campo-sensivel'
+import {
+  EditarCronograma,
+  EditarGestorJuridico,
+  EditarResultado,
+} from './editar-secao'
+import { HistoricoTimeline } from './historico-timeline'
+import { MudarAcao } from './mudar-acao'
 import { MudarStatus } from './mudar-status'
 
 const ORIGEM_LABELS: Record<Vaga['origemDoCadastro'], string> = {
@@ -56,6 +71,16 @@ function duracaoEmDias(inicio?: Date, fim?: Date): string | undefined {
   if (!inicio || !fim) return undefined
   const dias = differenceInCalendarDays(fim, inicio)
   return `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+}
+
+// Medição do gestor em dias ÚTEIS (B2); "em andamento" enquanto não há retorno
+function formatarDiasUteis(
+  dias: number | undefined,
+  emAndamento: boolean
+): string | undefined {
+  if (dias === undefined) return undefined
+  const base = `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'}`
+  return emAndamento ? `${base} (em andamento)` : base
 }
 
 // Wrapper de rota — lê o param e delega ao componente puro
@@ -114,6 +139,7 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
   const acao = acaoOptions.find((opcao) => opcao.value === vaga.acaoAtual)
   // Vaga de origem da reabertura — exibida pelo chamado (identificador de exibição)
   const vagaOrigem = useVaga(vaga.reaberturaDe ?? '')
+  const papel = usePapel()
 
   return (
     <>
@@ -132,7 +158,7 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
                 {acao.label}
               </Badge>
             )}
-            <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+            <SlaIndicator diasUteis={slaDaVaga(vaga)} />
           </div>
         </div>
         <div className='flex items-center gap-2'>
@@ -143,6 +169,7 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
             </Link>
           </Button>
           <MudarStatus vaga={vaga} />
+          <MudarAcao vaga={vaga} />
         </div>
       </div>
 
@@ -247,7 +274,7 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
           </Card>
         </TabsContent>
 
-        <TabsContent value='processo'>
+        <TabsContent value='processo' className='space-y-4'>
           <Card>
             <CardHeader>
               <CardTitle>Etapas do processo</CardTitle>
@@ -259,13 +286,56 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
               />
             </CardContent>
           </Card>
+
+          {/* Cronograma seletivo (RF13) — datas por etapa */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Cronograma seletivo</CardTitle>
+              <CardAction>
+                <EditarCronograma vaga={vaga} />
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <dl className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+                <CampoLinha label='Início das inscrições'>
+                  {formatarData(vaga.inscricoesInicio)}
+                </CampoLinha>
+                <CampoLinha label='Fim das inscrições'>
+                  {formatarData(vaga.inscricoesFim)}
+                </CampoLinha>
+                <CampoLinha label='Prova'>
+                  {formatarData(vaga.dataProva)}
+                </CampoLinha>
+                <CampoLinha label='Entrevista RH'>
+                  {formatarData(vaga.dataEntrevistaRh)}
+                </CampoLinha>
+                <CampoLinha label='Entrevista com gestor'>
+                  {formatarData(vaga.dataEntrevistaGestor)}
+                </CampoLinha>
+                <CampoLinha label='Habilitação'>
+                  {formatarData(vaga.dataHabilitacao)}
+                </CampoLinha>
+                <CampoLinha label='Previsão de admissão'>
+                  {formatarData(vaga.previsaoAdmissao)}
+                </CampoLinha>
+                <CampoLinha label='Admissão'>
+                  {formatarData(vaga.dataAdmissao)}
+                </CampoLinha>
+              </dl>
+            </CardContent>
+          </Card>
         </TabsContent>
 
-        {/* Tempo do gestor e Tempo do jurídico são MEDIÇÕES, não SLAs (CONTEXT.md) */}
+        {/* Tempo do gestor e Tempo do jurídico são MEDIÇÕES, não SLAs
+            (CONTEXT.md). Gestor mede em dias ÚTEIS (B2); jurídico, em
+            dias corridos. */}
         <TabsContent value='gestor-juridico' className='space-y-4'>
           <Card>
             <CardHeader>
               <CardTitle>Tempo do gestor</CardTitle>
+              <CardAction>
+                <EditarGestorJuridico vaga={vaga} />
+              </CardAction>
             </CardHeader>
             <CardContent>
               <dl className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
@@ -275,10 +345,10 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
                 <CampoLinha label='Retorno do gestor'>
                   {formatarData(vaga.dataRetornoGestor)}
                 </CampoLinha>
-                <CampoLinha label='Duração (dias corridos)'>
-                  {duracaoEmDias(
-                    vaga.dataEncaminhamentoGestor,
-                    vaga.dataRetornoGestor
+                <CampoLinha label='Duração (dias úteis)'>
+                  {formatarDiasUteis(
+                    tempoDoGestorDiasUteis(vaga),
+                    !vaga.dataRetornoGestor
                   )}
                 </CampoLinha>
               </dl>
@@ -315,6 +385,12 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
           <Card>
             <CardHeader>
               <CardTitle>Resultado & Candidato</CardTitle>
+              <CardAction>
+                <EditarResultado
+                  vaga={vaga}
+                  podeEditarSensiveis={podeVerDadosSensiveis(papel)}
+                />
+              </CardAction>
             </CardHeader>
             <CardContent>
               <dl className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
@@ -350,13 +426,22 @@ function DetalheConteudo({ vaga }: { vaga: Vaga }) {
 
         <TabsContent value='historico'>
           <Card>
-            <CardContent className='flex flex-col items-center gap-3 py-12 text-center'>
-              <History className='size-8 text-muted-foreground' />
-              <p className='font-medium'>Nenhum registro por enquanto</p>
-              <p className='max-w-md text-sm text-muted-foreground'>
-                O histórico de alterações será registrado automaticamente pelo
-                sistema quando o cadastro real de vagas estiver ativo.
-              </p>
+            <CardHeader>
+              <CardTitle>Histórico de alterações</CardTitle>
+            </CardHeader>
+            <CardContent className='space-y-6'>
+              <HistoricoTimeline eventos={vaga.historico ?? []} />
+              {/* Auditoria (RF17) */}
+              <dl className='grid gap-4 border-t pt-4 sm:grid-cols-2'>
+                <CampoLinha label='Criada por'>
+                  {vaga.criadoPor &&
+                    `${vaga.criadoPor} · ${formatarData(vaga.criadoEm)}`}
+                </CampoLinha>
+                <CampoLinha label='Última alteração'>
+                  {vaga.atualizadoPor &&
+                    `${vaga.atualizadoPor} · ${formatarData(vaga.atualizadoEm)}`}
+                </CampoLinha>
+              </dl>
             </CardContent>
           </Card>
         </TabsContent>

@@ -59,7 +59,11 @@ export function contagemPorUnidade(
 
 // Saúde de SLA sobre as vagas ATIVAS: dentro da meta (<20), em atenção
 // (15–19), estourado (≥20), média de dias úteis e % dentro da meta.
-export function resumoSla(vagas: Vaga[]): {
+// `slaDe` é injetado (lib/sla-vaga.ts): o SLA é derivado, não persistido.
+export function resumoSla(
+  vagas: Vaga[],
+  slaDe: (vaga: Vaga) => number
+): {
   total: number
   dentroMeta: number
   atencao: number
@@ -73,8 +77,9 @@ export function resumoSla(vagas: Vaga[]): {
   let estourado = 0
   let soma = 0
   for (const vaga of ativas) {
-    soma += vaga.slaDiasUteis
-    const sev = slaSeverity(vaga.slaDiasUteis)
+    const sla = slaDe(vaga)
+    soma += sla
+    const sev = slaSeverity(sla)
     if (sev === 'estourado') estourado++
     else if (sev === 'atencao') atencao++
   }
@@ -91,9 +96,13 @@ export function resumoSla(vagas: Vaga[]): {
 }
 
 // Vagas ativas que precisam de atenção (em atenção ou estouradas), da mais
-// crítica para a menos crítica.
-export function vagasEmAtencao(vagas: Vaga[]): Vaga[] {
+// crítica para a menos crítica. Retorna o SLA junto para a tela não recalcular.
+export function vagasEmAtencao(
+  vagas: Vaga[],
+  slaDe: (vaga: Vaga) => number
+): Array<{ vaga: Vaga; sla: number }> {
   return vagasAtivas(vagas)
-    .filter((v) => slaSeverity(v.slaDiasUteis) !== 'ok')
-    .sort((a, b) => b.slaDiasUteis - a.slaDiasUteis)
+    .map((vaga) => ({ vaga, sla: slaDe(vaga) }))
+    .filter(({ sla }) => slaSeverity(sla) !== 'ok')
+    .sort((a, b) => b.sla - a.sla)
 }

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { sleep, cn } from '@/lib/utils'
@@ -19,7 +18,7 @@ import { Input } from '@/components/ui/input'
 
 const formSchema = z.object({
   email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email.' : undefined),
+    error: (iss) => (iss.input === '' ? 'Informe seu e-mail.' : undefined),
   }),
 })
 
@@ -27,7 +26,6 @@ export function ForgotPasswordForm({
   className,
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
-  const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -38,15 +36,15 @@ export function ForgotPasswordForm({
   function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
+    // Protótipo (B3): sem backend de e-mail — apenas simula o envio
     toast.promise(sleep(2000), {
-      loading: 'Sending email...',
+      loading: 'Enviando e-mail...',
       success: () => {
         setIsLoading(false)
         form.reset()
-        navigate({ to: '/otp' })
-        return `Email sent to ${data.email}`
+        return `E-mail enviado para ${data.email}`
       },
-      error: 'Error',
+      error: 'Erro ao enviar',
     })
   }
 
@@ -62,16 +60,16 @@ export function ForgotPasswordForm({
           name='email'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>E-mail</FormLabel>
               <FormControl>
-                <Input placeholder='name@example.com' {...field} />
+                <Input placeholder='nome@sesi.org.br' {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <Button className='mt-2' disabled={isLoading}>
-          Continue
+          Continuar
           {isLoading ? <Loader2 className='animate-spin' /> : <ArrowRight />}
         </Button>
       </form>

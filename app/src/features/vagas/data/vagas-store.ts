@@ -1,19 +1,34 @@
 import { create } from 'zustand'
-import { feriadosDaUnidadeNoIntervalo } from '../lib/feriados'
-import { diasUteis } from '../lib/sla'
-import { type StatusVaga, type Vaga, type VagaCreateInput } from './schema'
+import { ACAO_LABELS, STATUS_LABELS, labelDoCampo } from './campos'
+import {
+  type AcaoVaga,
+  type EventoHistorico,
+  type StatusVaga,
+  type Vaga,
+  type VagaCreateInput,
+} from './schema'
 import { podeTransicionar } from './transicoes'
 import { vagas as vagasSeed } from './vagas'
 
 // Porta de persistência (mock em memória). É o ÚNICO ponto de mutação das
 // Vagas — trocar o mock por API real significa reescrever só este arquivo, sem
 // tocar telas (CLAUDE.md §3.4). O estado some no reload: é o seam, não a API.
+//
+// Toda mutação carimba auditoria (RF17) e anexa um evento ao histórico (RF16).
+// `por` identifica quem fez — no protótipo, o papel ativo (usePapel).
 
 type VagasState = {
   vagas: Vaga[]
-  criar: (input: VagaCreateInput) => Vaga
-  atualizar: (id: string, patch: Partial<Vaga>) => void
-  mudarStatus: (id: string, novo: StatusVaga, motivo?: string) => void
+  criar: (input: VagaCreateInput, por: string) => Vaga
+  atualizar: (id: string, patch: Partial<Vaga>, por: string) => void
+  mudarStatus: (
+    id: string,
+    novo: StatusVaga,
+    por: string,
+    motivo?: string
+  ) => void
+  mudarAcao: (id: string, acao: AcaoVaga, dataAcao: Date, por: string) => void
+  importar: (novas: Vaga[], por: string) => void
 }
 
 function proximoId(vagas: Vaga[]): string {
@@ -24,23 +39,38 @@ function proximoId(vagas: Vaga[]): string {
   return `VAGA-${String(maior + 1).padStart(4, '0')}`
 }
 
-// SLA de uma vaga recém-criada: dias úteis da abertura até hoje, com os
-// feriados da Unidade (motor real do ADR 0002).
-function slaInicialDiasUteis(dataAbertura: Date, unidade: string): number {
-  const hoje = new Date()
-  return diasUteis(
-    dataAbertura,
-    hoje,
-    feriadosDaUnidadeNoIntervalo(unidade, dataAbertura, hoje)
-  )
+function evento(
+  tipo: EventoHistorico['tipo'],
+  por: string,
+  descricao: string
+): EventoHistorico {
+  return { em: new Date(), por, tipo, descricao }
+}
+
+// Campos do patch cujo valor de fato mudou — vira a descrição do evento.
+function camposAlterados(vaga: Vaga, patch: Partial<Vaga>): string[] {
+  return (Object.keys(patch) as Array<keyof Vaga>)
+    .filter((campo) => {
+      const antes = vaga[campo]
+      const depois = patch[campo]
+      if (antes instanceof Date || depois instanceof Date) {
+        return (
+          (antes instanceof Date ? antes.getTime() : antes) !==
+          (depois instanceof Date ? depois.getTime() : depois)
+        )
+      }
+      return antes !== depois
+    })
+    .map((campo) => labelDoCampo(campo))
 }
 
 export const useVagasStore = create<VagasState>()((set, get) => ({
   vagas: vagasSeed,
 
-  criar: (input) => {
+  criar: (input, por) => {
     const vagas = get().vagas
     const seq = vagas.length + 1
+    const agora = new Date()
     const nova: Vaga = {
       id: proximoId(vagas),
       chamado: input.chamado?.trim() || `CH-${500000 + seq}`,
@@ -64,20 +94,34 @@ export const useVagasStore = create<VagasState>()((set, get) => ({
       acaoAtual: 'solicitacao-recebida',
       dataAcao: input.dataAbertura,
       observacoes: input.observacoes,
-      slaDiasUteis: slaInicialDiasUteis(input.dataAbertura, input.unidade),
+      criadoEm: agora,
+      criadoPor: por,
+      historico: [evento('criacao', por, 'Vaga cadastrada no sistema')],
     }
     set({ vagas: [nova, ...vagas] })
     return nova
   },
 
-  atualizar: (id, patch) =>
+  atualizar: (id, patch, por) =>
     set((state) => ({
-      vagas: state.vagas.map((vaga) =>
-        vaga.id === id ? { ...vaga, ...patch } : vaga
-      ),
+      vagas: state.vagas.map((vaga) => {
+        if (vaga.id !== id) return vaga
+        const alterados = camposAlterados(vaga, patch)
+        if (alterados.length === 0) return vaga
+        return {
+          ...vaga,
+          ...patch,
+          atualizadoEm: new Date(),
+          atualizadoPor: por,
+          historico: [
+            ...(vaga.historico ?? []),
+            evento('edicao', por, `Atualizou: ${alterados.join(', ')}`),
+          ],
+        }
+      }),
     })),
 
-  mudarStatus: (id, novo, motivo) =>
+  mudarStatus: (id, novo, por, motivo) =>
     set((state) => ({
       vagas: state.vagas.map((vaga) => {
         if (vaga.id !== id) return vaga
@@ -88,8 +132,62 @@ export const useVagasStore = create<VagasState>()((set, get) => ({
           status: novo,
           ...(encerra ? { dataEncerramento: new Date() } : {}),
           ...(novo === 'cancelada' ? { motivoCancelamento: motivo } : {}),
+          atualizadoEm: new Date(),
+          atualizadoPor: por,
+          historico: [
+            ...(vaga.historico ?? []),
+            evento(
+              'mudanca-status',
+              por,
+              `Status: ${STATUS_LABELS[vaga.status]} → ${STATUS_LABELS[novo]}` +
+                (motivo ? ` — ${motivo}` : '')
+            ),
+          ],
         }
       }),
+    })),
+
+  mudarAcao: (id, acao, dataAcao, por) =>
+    set((state) => ({
+      vagas: state.vagas.map((vaga) => {
+        if (vaga.id !== id) return vaga
+        if (vaga.acaoAtual === acao) return vaga
+        return {
+          ...vaga,
+          acaoAtual: acao,
+          dataAcao,
+          atualizadoEm: new Date(),
+          atualizadoPor: por,
+          historico: [
+            ...(vaga.historico ?? []),
+            evento(
+              'mudanca-acao',
+              por,
+              `Ação atual: ${ACAO_LABELS[vaga.acaoAtual]} → ${ACAO_LABELS[acao]}`
+            ),
+          ],
+        }
+      }),
+    })),
+
+  importar: (novas, por) =>
+    set((state) => ({
+      vagas: [
+        ...novas.map((vaga) => ({
+          ...vaga,
+          criadoEm: new Date(),
+          criadoPor: por,
+          historico: [
+            ...(vaga.historico ?? []),
+            evento(
+              'importacao',
+              por,
+              `Importada de ${vaga.fonteDosDados ?? 'planilha'}`
+            ),
+          ],
+        })),
+        ...state.vagas,
+      ],
     })),
 }))
 

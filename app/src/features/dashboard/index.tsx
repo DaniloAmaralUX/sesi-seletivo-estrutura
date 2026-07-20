@@ -29,6 +29,7 @@ import { StatusBadge } from '@/features/vagas/components/status-badge'
 import { type StatusVaga } from '@/features/vagas/data/schema'
 import { useVagas } from '@/features/vagas/data/vagas-store'
 import { SLA_META_DIAS_UTEIS } from '@/features/vagas/lib/sla'
+import { slaDaVaga } from '@/features/vagas/lib/sla-vaga'
 import {
   contagemPorAcao,
   contagemPorStatus,
@@ -57,11 +58,11 @@ const MAX_ATENCAO = 8
 export function Dashboard() {
   const vagas = useVagas()
 
-  const sla = resumoSla(vagas)
+  const sla = resumoSla(vagas, slaDaVaga)
   const porStatus = contagemPorStatus(vagas)
   const porAcao = contagemPorAcao(vagas)
   const porUnidade = contagemPorUnidade(vagas)
-  const atencao = vagasEmAtencao(vagas)
+  const atencao = vagasEmAtencao(vagas, slaDaVaga)
 
   return (
     <>
@@ -244,7 +245,7 @@ export function Dashboard() {
                 </div>
               ) : (
                 <ul className='divide-y'>
-                  {atencao.slice(0, MAX_ATENCAO).map((vaga) => (
+                  {atencao.slice(0, MAX_ATENCAO).map(({ vaga, sla: dias }) => (
                     <li key={vaga.id}>
                       <Link
                         to='/vagas/$vagaId'
@@ -257,7 +258,7 @@ export function Dashboard() {
                           </span>
                           <StatusBadge status={vaga.status} />
                         </div>
-                        <SlaIndicator diasUteis={vaga.slaDiasUteis} />
+                        <SlaIndicator diasUteis={dias} />
                       </Link>
                     </li>
                   ))}

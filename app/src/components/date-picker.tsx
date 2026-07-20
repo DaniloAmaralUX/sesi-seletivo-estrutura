@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
-import { Calendar as CalendarIcon } from 'lucide-react'
+import { ptBR } from 'date-fns/locale'
+import { Calendar as CalendarIcon, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
@@ -12,40 +13,63 @@ type DatePickerProps = {
   selected: Date | undefined
   onSelect: (date: Date | undefined) => void
   placeholder?: string
+  // Cronograma registra datas futuras; auditoria/medições, só passadas.
+  desabilitarFuturo?: boolean
+  // Campos opcionais podem ser limpos sem reabrir o calendário
+  limpavel?: boolean
 }
 
 export function DatePicker({
   selected,
   onSelect,
-  placeholder = 'Pick a date',
+  placeholder = 'Selecione a data',
+  desabilitarFuturo = false,
+  limpavel = false,
 }: DatePickerProps) {
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <div className='relative'>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            type='button'
+            variant='outline'
+            data-empty={!selected}
+            className='w-full justify-start text-start font-normal data-[empty=true]:text-muted-foreground'
+          >
+            {selected ? (
+              format(selected, 'dd/MM/yyyy', { locale: ptBR })
+            ) : (
+              <span>{placeholder}</span>
+            )}
+            <CalendarIcon className='ms-auto h-4 w-4 opacity-50' />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className='w-auto p-0'>
+          <Calendar
+            mode='single'
+            captionLayout='dropdown'
+            locale={ptBR}
+            selected={selected}
+            onSelect={onSelect}
+            disabled={(date: Date) =>
+              date < new Date('1900-01-01') ||
+              (desabilitarFuturo && date > new Date())
+            }
+          />
+        </PopoverContent>
+      </Popover>
+      {limpavel && selected && (
         <Button
-          variant='outline'
-          data-empty={!selected}
-          className='w-60 justify-start text-start font-normal data-[empty=true]:text-muted-foreground'
+          type='button'
+          variant='ghost'
+          size='icon'
+          className='absolute end-8 top-1/2 size-6 -translate-y-1/2'
+          onClick={() => onSelect(undefined)}
+          aria-label='Limpar data'
         >
-          {selected ? (
-            format(selected, 'MMM d, yyyy')
-          ) : (
-            <span>{placeholder}</span>
-          )}
-          <CalendarIcon className='ms-auto h-4 w-4 opacity-50' />
+          <X className='size-3.5' />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className='w-auto p-0'>
-        <Calendar
-          mode='single'
-          captionLayout='dropdown'
-          selected={selected}
-          onSelect={onSelect}
-          disabled={(date: Date) =>
-            date > new Date() || date < new Date('1900-01-01')
-          }
-        />
-      </PopoverContent>
-    </Popover>
+      )}
+    </div>
   )
 }

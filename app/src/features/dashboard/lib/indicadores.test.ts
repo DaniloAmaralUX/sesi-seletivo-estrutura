@@ -8,11 +8,20 @@ import {
   vagasEmAtencao,
 } from './indicadores'
 
+// O SLA agora é DERIVADO (injetado via `slaDe`) — o fixture registra o valor
+// desejado por id e `slaDe` o devolve, simulando o motor de dias úteis.
 let seq = 0
-function vaga(over: Partial<Vaga> & { status: StatusVaga }): Vaga {
+const slaPorId = new Map<string, number>()
+
+function vaga(
+  over: Partial<Vaga> & { status: StatusVaga; sla?: number }
+): Vaga {
   seq++
+  const { sla, ...rest } = over
+  const id = `VAGA-${seq}`
+  slaPorId.set(id, sla ?? 5)
   return {
-    id: `VAGA-${seq}`,
+    id,
     chamado: `CH-${seq}`,
     codigoVaga: `VG-${seq}`,
     dataRecebimento: new Date('2026-01-05'),
@@ -27,20 +36,21 @@ function vaga(over: Partial<Vaga> & { status: StatusVaga }): Vaga {
     dataAbertura: new Date('2026-01-06'),
     acaoAtual: 'solicitacao-recebida',
     dataAcao: new Date('2026-01-06'),
-    slaDiasUteis: 5,
-    ...over,
+    ...rest,
   }
 }
+
+const slaDe = (v: Vaga) => slaPorId.get(v.id) ?? 0
 
 describe('resumoSla (vagas ativas)', () => {
   it('classifica por severidade e calcula média e % dentro da meta', () => {
     const vagas = [
-      vaga({ status: 'aberta', slaDiasUteis: 5 }), // ok
-      vaga({ status: 'aberta', slaDiasUteis: 16 }), // atenção
-      vaga({ status: 'suspensa', slaDiasUteis: 25 }), // estourado
-      vaga({ status: 'finalizada', slaDiasUteis: 50 }), // terminal → ignorada
+      vaga({ status: 'aberta', sla: 5 }), // ok
+      vaga({ status: 'aberta', sla: 16 }), // atenção
+      vaga({ status: 'suspensa', sla: 25 }), // estourado
+      vaga({ status: 'finalizada', sla: 50 }), // terminal → ignorada
     ]
-    const r = resumoSla(vagas)
+    const r = resumoSla(vagas, slaDe)
     expect(r.total).toBe(3) // só ativas
     expect(r.estourado).toBe(1)
     expect(r.atencao).toBe(1)
@@ -50,7 +60,7 @@ describe('resumoSla (vagas ativas)', () => {
   })
 
   it('lida com conjunto sem ativas', () => {
-    const r = resumoSla([vaga({ status: 'arquivada' })])
+    const r = resumoSla([vaga({ status: 'arquivada' })], slaDe)
     expect(r.total).toBe(0)
     expect(r.mediaDiasUteis).toBe(0)
     expect(r.percentualDentroMeta).toBe(0)
@@ -96,14 +106,14 @@ describe('contagens', () => {
 describe('vagasEmAtencao', () => {
   it('retorna só ativas não-ok, da mais crítica para a menos', () => {
     const vagas = [
-      vaga({ status: 'aberta', slaDiasUteis: 5 }), // ok → fora
-      vaga({ status: 'aberta', slaDiasUteis: 16 }), // atenção
-      vaga({ status: 'congelada', slaDiasUteis: 30 }), // estourado
-      vaga({ status: 'finalizada', slaDiasUteis: 40 }), // terminal → fora
+      vaga({ status: 'aberta', sla: 5 }), // ok → fora
+      vaga({ status: 'aberta', sla: 16 }), // atenção
+      vaga({ status: 'congelada', sla: 30 }), // estourado
+      vaga({ status: 'finalizada', sla: 40 }), // terminal → fora
     ]
-    const r = vagasEmAtencao(vagas)
+    const r = vagasEmAtencao(vagas, slaDe)
     expect(r).toHaveLength(2)
-    expect(r[0].slaDiasUteis).toBe(30) // mais crítica primeiro
-    expect(r[1].slaDiasUteis).toBe(16)
+    expect(r[0].sla).toBe(30) // mais crítica primeiro
+    expect(r[1].sla).toBe(16)
   })
 })

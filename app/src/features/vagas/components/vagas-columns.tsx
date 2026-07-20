@@ -3,6 +3,7 @@ import { type ColumnDef } from '@tanstack/react-table'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { acaoOptions } from '../data/data'
 import { type Vaga } from '../data/schema'
+import { slaDaVaga } from '../lib/sla-vaga'
 import { SlaIndicator } from './sla-indicator'
 import { StatusBadge } from './status-badge'
 
@@ -96,12 +97,14 @@ export const vagasColumns: ColumnDef<Vaga>[] = [
     },
   },
   {
-    accessorKey: 'slaDiasUteis',
+    id: 'sla',
+    // SLA derivado em runtime (lib/sla-vaga.ts) — nunca lido de campo gravado
+    accessorFn: (vaga) => slaDaVaga(vaga),
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='SLA' />
     ),
     meta: { label: 'SLA' },
-    cell: ({ row }) => <SlaIndicator diasUteis={row.original.slaDiasUteis} />,
+    cell: ({ row }) => <SlaIndicator diasUteis={row.getValue('sla')} />,
   },
   {
     accessorKey: 'recrutadora',

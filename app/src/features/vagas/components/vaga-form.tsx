@@ -1,7 +1,7 @@
-import { format } from 'date-fns'
 import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { DatePicker } from '@/components/date-picker'
 import {
   vagaCreateSchema,
   vagaEditSchema,
@@ -29,6 +30,7 @@ import {
   type VagaEditInput,
 } from '../data/schema'
 import { useVagasStore } from '../data/vagas-store'
+import { labelDoPapel, usePapel } from '../lib/papel'
 
 // Opções dos campos enum. Strings livres (unidade, área, cargo, gestor,
 // recrutadora) usam Input; só tipoContrato e nível são Select.
@@ -47,15 +49,6 @@ const nivelOptions = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const
 // Sentinela para "limpar" o nível — Radix Select não aceita value vazio.
 const NIVEL_NENHUM = '__nenhum__'
 
-// Helpers de binding de data com <Input type="date"> sem off-by-one de timezone.
-function dateToInput(value: Date | undefined): string {
-  return value ? format(value, 'yyyy-MM-dd') : ''
-}
-
-function inputToDate(value: string): Date | undefined {
-  return value ? new Date(value + 'T00:00:00') : undefined
-}
-
 export function VagaForm(
   props: { mode: 'criar' } | { mode: 'editar'; vaga: Vaga }
 ) {
@@ -68,6 +61,7 @@ export function VagaForm(
 function CriarForm() {
   const navigate = useNavigate()
   const criar = useVagasStore((s) => s.criar)
+  const papel = usePapel()
 
   const form = useForm<VagaCreateInput>({
     resolver: zodResolver(vagaCreateSchema) as Resolver<VagaCreateInput>,
@@ -91,7 +85,8 @@ function CriarForm() {
   })
 
   function onSubmit(values: VagaCreateInput) {
-    const vaga = criar(values)
+    const vaga = criar(values, labelDoPapel(papel))
+    toast.success(`Vaga ${vaga.chamado} criada`)
     navigate({ to: '/vagas/$vagaId', params: { vagaId: vaga.id } })
   }
 
@@ -264,12 +259,10 @@ function CriarForm() {
               <FormItem>
                 <FormLabel>Data de abertura</FormLabel>
                 <FormControl>
-                  <Input
-                    type='date'
-                    value={dateToInput(field.value)}
-                    onChange={(e) =>
-                      field.onChange(inputToDate(e.target.value))
-                    }
+                  <DatePicker
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    desabilitarFuturo
                   />
                 </FormControl>
                 <FormMessage />
@@ -283,12 +276,11 @@ function CriarForm() {
               <FormItem>
                 <FormLabel>Data de recebimento</FormLabel>
                 <FormControl>
-                  <Input
-                    type='date'
-                    value={dateToInput(field.value)}
-                    onChange={(e) =>
-                      field.onChange(inputToDate(e.target.value))
-                    }
+                  <DatePicker
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    desabilitarFuturo
+                    limpavel
                   />
                 </FormControl>
                 <FormMessage />
@@ -360,6 +352,7 @@ function CriarForm() {
 function EditarForm({ vaga }: { vaga: Vaga }) {
   const navigate = useNavigate()
   const atualizar = useVagasStore((s) => s.atualizar)
+  const papel = usePapel()
 
   const form = useForm<VagaEditInput>({
     resolver: zodResolver(vagaEditSchema) as Resolver<VagaEditInput>,
@@ -383,7 +376,8 @@ function EditarForm({ vaga }: { vaga: Vaga }) {
   })
 
   function onSubmit(values: VagaEditInput) {
-    atualizar(vaga.id, values)
+    atualizar(vaga.id, values, labelDoPapel(papel))
+    toast.success('Alterações salvas')
     navigate({ to: '/vagas/$vagaId', params: { vagaId: vaga.id } })
   }
 
@@ -588,12 +582,10 @@ function EditarForm({ vaga }: { vaga: Vaga }) {
               <FormItem>
                 <FormLabel>Data de abertura</FormLabel>
                 <FormControl>
-                  <Input
-                    type='date'
-                    value={dateToInput(field.value)}
-                    onChange={(e) =>
-                      field.onChange(inputToDate(e.target.value))
-                    }
+                  <DatePicker
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    desabilitarFuturo
                   />
                 </FormControl>
                 <FormMessage />
@@ -607,12 +599,11 @@ function EditarForm({ vaga }: { vaga: Vaga }) {
               <FormItem>
                 <FormLabel>Data de recebimento</FormLabel>
                 <FormControl>
-                  <Input
-                    type='date'
-                    value={dateToInput(field.value)}
-                    onChange={(e) =>
-                      field.onChange(inputToDate(e.target.value))
-                    }
+                  <DatePicker
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    desabilitarFuturo
+                    limpavel
                   />
                 </FormControl>
                 <FormMessage />
